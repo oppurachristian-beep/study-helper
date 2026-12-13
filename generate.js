@@ -1,3 +1,7 @@
+export const config = {
+  maxDuration: 60
+};
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -5,23 +9,34 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel settings.' });
+    return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel Environment Variables.' });
   }
 
-  const { mimeType, data, notes } = req.body;
+  const { mimeType, data, extractedText, fileName, notes } = req.body || {};
   const parts = [];
 
   if (mimeType && data) {
     parts.push({ inline_data: { mime_type: mimeType, data: data } });
   }
 
+  if (extractedText) {
+    const trimmedText = extractedText.slice(0, 120000);
+    parts.push({
+      text: `Extracted study material${fileName ? ` from "${fileName}"` : ''}:\n${trimmedText}`
+    });
+  }
+
   if (notes) {
     parts.push({ text: `Student notes / instructions:\n${notes}` });
   }
 
+  if (parts.length === 0) {
+    return res.status(400).json({ error: 'No readable content was found in the uploaded file.' });
+  }
+
   parts.push({
-    text: `You are an expert study tutor. Analyze the provided study material and create a complete reviewer, flashcards, and a multiple-choice quiz.
-Return ONLY valid JSON with this exact structure:
+    text: `You are an expert study tutor. Analyze the provided study material and create a clear reviewer, flashcards, and a multiple-choice quiz.
+Return ONLY raw valid JSON (no markdown code fences) with this exact structure:
 {
   "title": "Short topic title",
   "summary": "A clear, easy-to-understand 3 to 4 sentence summary of the lesson",
@@ -60,9 +75,10 @@ Create 6 to 8 flashcards and 4 multiple-choice quiz questions (where answerIndex
       return res.status(response.status).json({ error: msg });
     }
 
-    const aiText = rawResult.candidates[0].content.parts[0].text;
-    const studyData = JSON.parse(aiText);
+    let aiText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    aiText = aiText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
 
+    const studyData = JSON.parse(aiText);
     return res.status(200).json(studyData);
   } catch (error) {
     return res.status(500).json({ error: 'Failed to generate reviewer: ' + error.message });

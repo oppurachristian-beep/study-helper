@@ -7,13 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Built-in libraries to read Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) files -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root {
       --green-deep: #047857;
       --green-main: #059669;
       --green-bright: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.38);
-      --green-glow-soft: rgba(52, 211, 153, 0.24);
       --green-light: #d1fae5;
       --green-mid: #6ee7b7;
       --green-soft: #ecfdf5;
@@ -312,7 +314,6 @@
       color: var(--text-dark);
     }
 
-    /* Pop-out Glowing Icon Button */
     .glow-icon-btn {
       width: 44px;
       height: 44px;
@@ -481,7 +482,7 @@
     }
 
     .drop-zone input { display: none; }
-    .drop-title { font-size: 13px; font-weight: 700; color: var(--green-deep); }
+    .drop-title { font-size: 13px; font-weight: 700; color: var(--green-deep); word-break: break-word; }
     .drop-sub { font-size: 11px; color: var(--text-muted); }
 
     .notes-area {
@@ -502,7 +503,6 @@
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
     }
 
-    /* Primary Pop-Out Button with Side Glow */
     .btn-primary {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: white;
@@ -560,7 +560,6 @@
       box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.3);
     }
 
-    /* Empty State Box */
     .empty-state {
       background: var(--surface);
       border: 1px dashed #a7f3d0;
@@ -984,9 +983,9 @@
       font-weight: 600;
       margin-bottom: 16px;
       display: none;
+      line-height: 1.5;
     }
 
-    /* Responsive Breakpoints */
     @media (max-width: 1120px) {
       .app-layout { grid-template-columns: 225px 1fr; }
       .sidebar-right {
@@ -1077,7 +1076,7 @@
       <!-- Blended Green Hero Banner -->
       <section class="hero-banner">
         <div class="hero-tag">MindMetrics AI Companion</div>
-        <h1 class="hero-title">Turn Your Notes & Files Into Reviewers, Flashcards & Quizzes</h1>
+        <h1 class="hero-title">Turn Any Study File Into Reviewers, Flashcards & Quizzes</h1>
         <div class="hero-actions">
           <button class="btn-pop-dark" onclick="scrollToSection('uploadSection')">Upload Study File <span>▶</span></button>
         </div>
@@ -1121,16 +1120,16 @@
 
         <div class="upload-grid">
           <label class="drop-zone" for="fileInput">
-            <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" onchange="updateFileName()" />
+            <input type="file" id="fileInput" onchange="updateFileName()" />
             <span style="font-size: 22px;">📄</span>
-            <span class="drop-title" id="fileLabel">Click to upload PDF, Photo, or Notes</span>
-            <span class="drop-sub">Max 4 MB • Lecture slides, handouts, or screenshots</span>
+            <span class="drop-title" id="fileLabel">Click to upload ANY study file</span>
+            <span class="drop-sub">PDF, Word (.docx), PowerPoint (.pptx), Excel, Photos, or Text</span>
           </label>
 
           <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell MindMetrics what topic to focus on..."></textarea>
         </div>
 
-        <div id="statusBanner" class="status-banner">🌿 Reading your material and saving your new reviewer...</div>
+        <div id="statusBanner" class="status-banner">🌿 Scanning your file and building your reviewer...</div>
         <div id="errorBanner" class="error-banner"></div>
 
         <button id="generateBtn" class="btn-primary" onclick="generateStudyKit()">Generate Reviewer, Flashcards & Quiz</button>
@@ -1306,7 +1305,7 @@
       const file = document.getElementById('fileInput').files[0];
       document.getElementById('fileLabel').textContent = file
         ? `Selected: ${file.name}`
-        : 'Click to upload PDF, Photo, or Notes';
+        : 'Click to upload ANY study file';
     }
 
     function persistHistory() {
@@ -1378,13 +1377,13 @@
 
       document.getElementById('flashcardsArea').innerHTML = `
         <div class="empty-state">
-          No flashcards yet — upload a handout, slide photo, or paste your notes above to create your first deck.
+          No flashcards yet — upload a handout, Word file, PowerPoint, PDF, photo, or paste your notes above to create your first deck.
         </div>
       `;
 
       document.getElementById('reviewerTitle').textContent = 'Study Reviewer';
       document.getElementById('reviewerSummary').textContent =
-        'Once you generate a reviewer, your summary and key concepts will stay saved in your history on the left.';
+        'Once you generate a reviewer, your summary and key points will stay saved in your history on the left.';
       document.getElementById('conceptsTable').style.display = 'none';
 
       document.getElementById('quizContainer').innerHTML = `
@@ -1409,7 +1408,6 @@
       document.getElementById('statConceptsSub').textContent = `${points.length} Key Points`;
       document.getElementById('statQuizSub').textContent = `${quiz.length} Questions`;
 
-      // Render Flashcards
       const cardsArea = document.getElementById('flashcardsArea');
       if (cards.length === 0) {
         cardsArea.innerHTML = `<div class="empty-state">No flashcards in this reviewer.</div>`;
@@ -1440,7 +1438,6 @@
         }).join('') + `</div>`;
       }
 
-      // Render Key Points Table
       const table = document.getElementById('conceptsTable');
       const tbody = document.getElementById('conceptsTableBody');
       if (points.length > 0) {
@@ -1457,7 +1454,6 @@
         table.style.display = 'none';
       }
 
-      // Render Practice Quiz
       const quizBox = document.getElementById('quizContainer');
       if (quiz.length === 0) {
         quizBox.innerHTML = `<p class="saved-sub">No quiz questions generated for this reviewer.</p>`;
@@ -1474,7 +1470,6 @@
         `).join('');
       }
 
-      // Render Right Sidebar Quick List
       const quickList = document.getElementById('quickDeckList');
       if (cards.length === 0) {
         quickList.innerHTML = `<div class="saved-sub">No cards yet.</div>`;
@@ -1549,10 +1544,97 @@
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve({ mimeType: file.type || 'text/plain', data: reader.result.split(',')[1] });
+        reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    async function extractPptxText(arrayBuffer) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const slidePaths = Object.keys(zip.files)
+        .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort((a, b) => {
+          const numA = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+          const numB = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+          return numA - numB;
+        });
+
+      const slidesOutput = [];
+      for (let i = 0; i < slidePaths.length; i++) {
+        const xmlText = await zip.files[slidePaths[i]].async('string');
+        const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const textNodes = xmlDoc.getElementsByTagNameNS('*', 't');
+        const parts = [];
+        for (let j = 0; j < textNodes.length; j++) {
+          if (textNodes[j].textContent) parts.push(textNodes[j].textContent);
+        }
+        if (parts.length > 0) {
+          slidesOutput.push(`--- Slide ${i + 1} ---\n${parts.join(' ')}`);
+        }
+      }
+      return slidesOutput.join('\n\n');
+    }
+
+    async function prepareUploadPayload(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const nativeMimeTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+      // 1. Native PDF or Image files (sent directly to Gemini vision/PDF reader)
+      if (nativeMimeTypes.includes(file.type) || ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        if (file.size > 4 * 1024 * 1024) {
+          throw new Error('PDF or image files must be under 4 MB. Tip: For large presentations, upload the .pptx or .docx file directly—those have no 4 MB limit!');
+        }
+        const mime = file.type || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
+        const base64Data = await fileToBase64(file);
+        return { mimeType: mime, data: base64Data, extractedText: '', fileName: file.name };
+      }
+
+      // 2. Word Documents (.docx)
+      if (ext === 'docx') {
+        if (!window.mammoth) throw new Error('Word reader library did not load. Check your internet connection and refresh.');
+        const buffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+        if (!result.value.trim()) throw new Error('Could not find readable text inside that .docx file.');
+        return { mimeType: null, data: null, extractedText: result.value, fileName: file.name };
+      }
+
+      // 3. PowerPoint Presentations (.pptx)
+      if (ext === 'pptx') {
+        if (!window.JSZip) throw new Error('PowerPoint reader library did not load. Check your internet connection and refresh.');
+        const buffer = await file.arrayBuffer();
+        const text = await extractPptxText(buffer);
+        if (!text.trim()) throw new Error('No text found in the slides (if slides are all screenshots, export as PDF or upload screenshots).');
+        return { mimeType: null, data: null, extractedText: text, fileName: file.name };
+      }
+
+      // 4. Excel / Spreadsheets (.xlsx, .xls, .ods)
+      if (['xlsx', 'xls', 'ods'].includes(ext)) {
+        if (!window.XLSX) throw new Error('Spreadsheet reader library did not load. Check your internet connection and refresh.');
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const sheetsText = workbook.SheetNames.map(name => {
+          const csv = XLSX.utils.sheet_to_csv(workbook.Sheets[name]);
+          return `--- Sheet: ${name} ---\n${csv}`;
+        }).join('\n\n');
+        if (!sheetsText.trim()) throw new Error('That spreadsheet appears to be empty.');
+        return { mimeType: null, data: null, extractedText: sheetsText, fileName: file.name };
+      }
+
+      // 5. Older binary Office formats (.doc / .ppt)
+      if (ext === 'doc' || ext === 'ppt') {
+        throw new Error(`Older .${ext} files cannot be scanned directly. Open the file in Word/PowerPoint, click Save As → .${ext}x (or .pdf), and upload it again!`);
+      }
+
+      // 6. Any text, markdown, CSV, code, or readable document
+      const rawText = await file.text();
+      if (rawText.includes('\u0000')) {
+        throw new Error(`Unsupported binary file (.${ext}). Please upload a PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), image, or text file.`);
+      }
+      if (!rawText.trim()) {
+        throw new Error('The uploaded file is empty.');
+      }
+      return { mimeType: null, data: null, extractedText: rawText, fileName: file.name };
     }
 
     async function generateStudyKit() {
@@ -1567,29 +1649,44 @@
         return;
       }
 
-      if (file && file.size > 4 * 1024 * 1024) {
-        alert('Please choose a file smaller than 4 MB.');
-        return;
-      }
-
       btn.disabled = true;
       status.style.display = 'block';
       errorBox.style.display = 'none';
 
       try {
-        const fileData = file ? await fileToBase64(file) : null;
+        const filePayload = file
+          ? await prepareUploadPayload(file)
+          : { mimeType: null, data: null, extractedText: '', fileName: '' };
+
         const response = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            mimeType: fileData ? fileData.mimeType : null,
-            data: fileData ? fileData.data : null,
+            mimeType: filePayload.mimeType,
+            data: filePayload.data,
+            extractedText: filePayload.extractedText,
+            fileName: filePayload.fileName,
             notes
           })
         });
 
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Server error');
+        const rawResponseText = await response.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawResponseText);
+        } catch {
+          if (response.status === 404) {
+            throw new Error('Server file /api/generate was not found (404). Make sure generate.js is inside a folder named "api" on GitHub.');
+          }
+          if (response.status === 413) {
+            throw new Error('File is too large for the server (over 4 MB). Try a smaller PDF or upload as .docx / .pptx.');
+          }
+          throw new Error(`Server returned an unexpected response (Status ${response.status}).`);
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Something went wrong while generating the reviewer.');
+        }
 
         const newEntry = {
           id: 'kit_' + Date.now(),
