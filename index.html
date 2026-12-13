@@ -33,1375 +33,232 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: var(--bg-canvas); color: var(--text-dark); min-height: 100vh; }
 
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: var(--bg-canvas);
-      color: var(--text-dark);
-      min-height: 100vh;
-    }
-
-    /* NICKNAME ONBOARDING OVERLAY */
-    .welcome-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.65));
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 999;
-      transition: opacity 0.25s ease;
-    }
+    /* ONBOARDING OVERLAY */
+    .welcome-overlay { position: fixed; inset: 0; background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.65)); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; transition: opacity 0.25s ease; }
     .welcome-overlay.hidden { opacity: 0; pointer-events: none; }
-
-    .welcome-card {
-      background: #ffffff;
-      border-radius: 24px;
-      padding: 36px 32px;
-      max-width: 420px;
-      width: 100%;
-      text-align: center;
-      border: 1px solid #d1fae5;
-      box-shadow: 0 24px 60px rgba(4, 120, 87, 0.25), 8px 0 28px rgba(16, 185, 129, 0.2);
-    }
-
-    .welcome-badge {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-      border: 2px solid #6ee7b7;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 18px;
-      box-shadow: var(--btn-side-glow);
-    }
-
+    .welcome-card { background: #fff; border-radius: 24px; padding: 34px 30px; max-width: 420px; width: 100%; text-align: center; border: 1px solid #d1fae5; box-shadow: 0 24px 60px rgba(4, 120, 87, 0.25); }
+    .welcome-badge { width: 68px; height: 68px; border-radius: 20px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 2px solid #6ee7b7; display: grid; place-items: center; margin: 0 auto 16px; box-shadow: var(--btn-side-glow); }
     .welcome-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
-    .welcome-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 22px; }
-
-    .nickname-input {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 2px solid #d1fae5;
-      background: var(--green-soft);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: center;
-      outline: none;
-      margin-bottom: 16px;
-    }
+    .welcome-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
+    .nickname-input { width: 100%; padding: 13px 16px; border-radius: 14px; border: 2px solid #d1fae5; background: var(--green-soft); font-family: inherit; font-size: 15px; font-weight: 600; text-align: center; outline: none; margin-bottom: 16px; }
     .nickname-input:focus { border-color: var(--green-bright); background: #fff; }
 
-    /* 3-Column App Shell */
-    .app-layout {
-      display: grid;
-      grid-template-columns: 245px 1fr 310px;
-      min-height: 100vh;
-    }
+    /* 3-COLUMN LAYOUT */
+    .app-layout { display: grid; grid-template-columns: 245px 1fr 310px; min-height: 100vh; }
 
     /* LEFT SIDEBAR */
-    .sidebar-left {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
+    .sidebar-left { background: var(--surface); border-right: 1px solid var(--border); padding: 22px 16px; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; padding-left: 6px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 1.5px solid #6ee7b7; display: grid; place-items: center; box-shadow: 5px 3px 14px rgba(16, 185, 129, 0.28); flex-shrink: 0; }
+    .brand-name { font-weight: 800; font-size: 17px; background: linear-gradient(135deg, #047857, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; margin: 14px 0 7px 10px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 12px; color: #475569; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; margin-bottom: 4px; border: 1px solid transparent; background: transparent; width: 100%; text-align: left; font-family: inherit; }
+    .nav-item:hover { background: var(--green-soft); color: var(--green-deep); transform: translateX(2px); }
+    .nav-item.active { color: var(--green-deep); background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; box-shadow: 6px 2px 16px rgba(16, 185, 129, 0.22); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin-bottom: 20px;
-      padding-left: 6px;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-      border: 1.5px solid #6ee7b7;
-      display: grid;
-      place-items: center;
-      box-shadow: 5px 3px 14px rgba(16, 185, 129, 0.28);
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-weight: 800;
-      font-size: 17px;
-      background: linear-gradient(135deg, #047857, #10b981);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .nav-section-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      margin: 14px 0 8px 10px;
-      text-transform: uppercase;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      color: #475569;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      margin-bottom: 4px;
-      border: 1px solid transparent;
-      background: transparent;
-      width: 100%;
-      text-align: left;
-      font-family: inherit;
-    }
-
-    .nav-item:hover {
-      background: var(--green-soft);
-      color: var(--green-deep);
-      transform: translateX(2px);
-      box-shadow: 4px 2px 14px rgba(16, 185, 129, 0.16);
-    }
-
-    .nav-item.active {
-      color: var(--green-deep);
-      background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%);
-      border-color: #a7f3d0;
-      box-shadow: 6px 2px 16px rgba(16, 185, 129, 0.24);
-    }
-
-    .saved-list {
-      max-height: 200px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .saved-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
-      border-radius: 11px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: all 0.15s;
-      margin-bottom: 4px;
-      border: 1px solid transparent;
-    }
-
-    .saved-item:hover { background: var(--green-soft); border-color: #d1fae5; }
-    .saved-item.active-history { background: var(--green-soft); border-color: #6ee7b7; }
-
-    .saved-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .saved-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--green-light);
-      color: var(--green-deep);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-
+    .saved-list { max-height: 200px; overflow-y: auto; padding-right: 2px; }
+    .saved-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; cursor: pointer; font-size: 13px; transition: 0.15s; margin-bottom: 4px; border: 1px solid transparent; }
+    .saved-item:hover, .saved-item.active-history { background: var(--green-soft); border-color: #6ee7b7; }
+    .saved-left { display: flex; align-items: center; gap: 9px; overflow: hidden; }
+    .saved-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--green-light); color: var(--green-deep); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
     .saved-meta { overflow: hidden; }
     .saved-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .saved-sub { font-size: 11px; color: var(--text-muted); }
-
-    .delete-history-btn {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
+    .delete-history-btn { border: none; background: transparent; color: #94a3b8; font-size: 14px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
     .delete-history-btn:hover { background: #fee2e2; color: #dc2626; }
 
-    /* CENTER MAIN CONTENT */
-    .main-center {
-      padding: 24px 28px;
-      overflow-y: auto;
-    }
+    /* CENTER WORKSPACE */
+    .main-center { padding: 22px 26px; overflow-y: auto; }
+    .lesson-header-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .header-pills-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .active-lesson-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--green-deep); box-shadow: var(--shadow-sm); }
+    .net-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #a7f3d0; background: var(--green-soft); color: var(--green-deep); }
+    .net-status-pill.is-offline { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
-    .lesson-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .header-pills-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .active-lesson-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid #a7f3d0;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--green-deep);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .net-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid #a7f3d0;
-      background: var(--green-soft);
-      color: var(--green-deep);
-    }
-    .net-status-pill.is-offline {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-
-    /* Tab Views */
     .tab-view { display: none; animation: fadeIn 0.2s ease; }
     .tab-view.active-view { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Hero Banner with Scholar Frog */
-    .hero-banner {
-      background: linear-gradient(125deg, #065f46 0%, #059669 48%, #10b981 100%);
-      border-radius: 22px;
-      padding: 26px 30px;
-      color: white;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-banner);
-    }
+    .hero-banner { background: linear-gradient(125deg, #065f46 0%, #059669 48%, #10b981 100%); border-radius: 22px; padding: 24px 28px; color: white; position: relative; overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow-banner); }
+    .hero-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #a7f3d0; margin-bottom: 6px; }
+    .hero-title { font-size: 21px; font-weight: 700; line-height: 1.3; max-width: 440px; margin-bottom: 8px; }
+    .hero-sub { font-size: 13px; color: #d1fae5; max-width: 440px; line-height: 1.5; }
+    .frog-hero-badge { position: absolute; right: 24px; bottom: 16px; opacity: 0.92; pointer-events: none; }
 
-    .hero-tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #a7f3d0;
-      margin-bottom: 6px;
-    }
-
-    .hero-title { font-size: 22px; font-weight: 700; line-height: 1.3; max-width: 440px; margin-bottom: 8px; position: relative; z-index: 2; }
-    .hero-sub { font-size: 13px; color: #d1fae5; max-width: 440px; line-height: 1.5; position: relative; z-index: 2; }
-
-    .frog-hero-decor {
-      position: absolute;
-      right: 18px;
-      bottom: -4px;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Cards & Panels */
-    .panel-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
-      margin-bottom: 22px;
-      position: relative;
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .panel-card { background: var(--surface); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 20px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     .panel-title { font-size: 17px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+    .pill-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--green-light); color: var(--green-deep); font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
 
-    .pill-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--green-light);
-      color: var(--green-deep);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-    }
-
-    /* Buttons with Side Glow */
-    .btn-primary {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: white;
-      border: 1px solid #6ee7b7;
-      padding: 12px 20px;
-      border-radius: 13px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      box-shadow: var(--btn-side-glow);
-      transition: all 0.2s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      box-shadow: var(--btn-side-glow-hover);
-    }
+    .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: 1px solid #6ee7b7; padding: 11px 19px; border-radius: 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: var(--btn-side-glow); transition: all 0.2s ease; }
+    .btn-primary:hover { transform: translateY(-2px); background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: var(--btn-side-glow-hover); }
     .btn-primary:disabled { background: #94a3b8; border-color: #cbd5e1; box-shadow: none; transform: none; cursor: not-allowed; }
 
-    .btn-soft {
-      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-      color: var(--green-deep);
-      border: 1px solid #a7f3d0;
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.2);
-      transition: all 0.18s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-soft:hover {
-      transform: translateY(-1px);
-      box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.32);
-    }
+    .btn-soft { background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: var(--green-deep); border: 1px solid #a7f3d0; padding: 8px 15px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.2); transition: 0.18s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-soft:hover { transform: translateY(-1px); box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.32); }
     .btn-soft:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-    /* ================= HANDWRITTEN NOTES SKETCHPAD ================= */
-    .hw-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: var(--green-soft);
-      border: 1px solid #a7f3d0;
-      padding: 11px 14px;
-      border-radius: 15px;
-      margin-bottom: 12px;
-    }
-
-    .hw-tool-group {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .color-dot-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 0 0 1.5px #cbd5e1;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-    .color-dot-btn.active-tool {
-      transform: scale(1.16);
-      box-shadow: 0 0 0 2.5px var(--green-main);
-    }
-
-    .hw-chip-btn {
-      background: #ffffff;
-      color: var(--text-dark);
-      border: 1px solid #a7f3d0;
-      padding: 6px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: 0.15s;
-    }
+    /* HANDWRITING SKETCHPAD */
+    .hw-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; background: var(--green-soft); border: 1px solid #a7f3d0; padding: 10px 13px; border-radius: 14px; margin-bottom: 12px; }
+    .hw-tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .color-dot-btn { width: 25px; height: 25px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; transition: transform 0.15s; }
+    .color-dot-btn.active-tool { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--green-main); }
+    .hw-chip-btn { background: #fff; color: var(--text-dark); border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
     .hw-chip-btn:hover { background: #d1fae5; color: var(--green-deep); }
-    .hw-chip-btn.active-tool {
-      background: var(--green-main);
-      color: #ffffff;
-      border-color: var(--green-deep);
-    }
+    .hw-chip-btn.active-tool { background: var(--green-main); color: #fff; border-color: var(--green-deep); }
 
-    .hw-canvas-shell {
-      position: relative;
-      width: 100%;
-      border-radius: 16px;
-      border: 2px solid #a7f3d0;
-      overflow: hidden;
-      background-color: #ffffff;
-      box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.05);
-      margin-bottom: 12px;
-    }
+    .hw-canvas-shell { position: relative; width: 100%; border-radius: 16px; border: 2px solid #a7f3d0; overflow: hidden; background-color: #fff; box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.05); margin-bottom: 12px; }
+    .hw-canvas-shell.lined-paper { background-image: repeating-linear-gradient(to bottom, #ffffff 0px, #ffffff 35px, #e2f3eb 36px); }
+    #handwritingCanvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 480; cursor: crosshair; touch-action: none; }
+    .hw-page-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .hw-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hw-ocr-preview { display: none; margin-top: 14px; background: var(--bg-canvas); border: 1px solid #a7f3d0; border-radius: 14px; padding: 14px; }
 
-    .hw-canvas-shell.lined-paper {
-      background-image: repeating-linear-gradient(
-        to bottom,
-        #ffffff 0px,
-        #ffffff 35px,
-        #e2f3eb 36px
-      );
-    }
-
-    #handwritingCanvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 900 / 500;
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .hw-page-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .hw-action-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hw-ocr-preview {
-      display: none;
-      margin-top: 16px;
-      background: var(--bg-canvas);
-      border: 1px solid #a7f3d0;
-      border-radius: 15px;
-      padding: 15px;
-    }
-
-    /* Upload Grid */
-    .upload-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .drop-zone {
-      border: 2px dashed #6ee7b7;
-      background: linear-gradient(145deg, #f0fdf4, #ecfdf5);
-      border-radius: 16px;
-      padding: 22px 18px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.18s;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-    }
-    .drop-zone:hover { border-color: var(--green-main); background: #d1fae5; box-shadow: 5px 3px 16px rgba(16, 185, 129, 0.16); }
+    /* UPLOAD & INPUTS */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .drop-zone { border: 2px dashed #6ee7b7; background: linear-gradient(145deg, #f0fdf4, #ecfdf5); border-radius: 16px; padding: 22px 16px; text-align: center; cursor: pointer; transition: 0.18s; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
+    .drop-zone:hover { border-color: var(--green-main); background: #d1fae5; }
     .drop-zone input { display: none; }
     .drop-title { font-size: 13.5px; font-weight: 700; color: var(--green-deep); word-break: break-word; }
     .drop-sub { font-size: 11.5px; color: var(--text-muted); }
-
-    .notes-area {
-      width: 100%;
-      border: 1px solid #d1fae5;
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-family: inherit;
-      font-size: 13.5px;
-      resize: vertical;
-      min-height: 120px;
-      outline: none;
-      line-height: 1.55;
-    }
+    .notes-area { width: 100%; border: 1px solid #d1fae5; border-radius: 14px; padding: 13px 15px; font-family: inherit; font-size: 13.5px; resize: vertical; min-height: 120px; outline: none; line-height: 1.55; }
     .notes-area:focus { border-color: var(--green-bright); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
 
-    /* Reviewer Content */
-    .summary-box {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green-bright);
-      padding: 16px 18px;
-      border-radius: 12px;
-      font-size: 14px;
-      line-height: 1.65;
-      color: #1e293b;
-      margin-bottom: 20px;
-    }
+    /* REVIEWER & VIDEOS */
+    .summary-box { background: var(--green-soft); border-left: 4px solid var(--green-bright); padding: 15px 17px; border-radius: 12px; font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
+    .keypoints-list { display: grid; gap: 10px; }
+    .keypoint-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #f8fcfa; border: 1px solid var(--border); border-radius: 12px; font-size: 13.5px; line-height: 1.55; }
+    .keypoint-left { display: flex; align-items: flex-start; gap: 11px; }
+    .kp-num { width: 24px; height: 24px; border-radius: 50%; background: var(--green-light); color: var(--green-deep); font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+    .kp-yt-btn { flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: var(--green-deep); background: var(--green-soft); border: 1px solid #a7f3d0; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+    .kp-yt-btn:hover { background: #d1fae5; }
+    .concept-spotlight-box { display: none; margin-top: 16px; background: linear-gradient(145deg, #f0fdf4, #ecfdf5); border: 1.5px solid #6ee7b7; border-radius: 16px; padding: 15px; }
 
-    .keypoints-list {
-      display: grid;
-      gap: 10px;
-    }
+    .video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 16px; }
+    .video-topic-card { background: linear-gradient(145deg, #f8fcfa 0%, #ecfdf5 100%); border: 1px solid #a7f3d0; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .video-topic-tag { font-size: 11px; font-weight: 800; color: var(--green-deep); background: #d1fae5; padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 5px; }
+    .video-card-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; line-height: 1.35; }
+    .video-card-reason { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+    .video-embed-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #064e3b; border: 1px solid #6ee7b7; }
+    .video-embed-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .video-card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .video-alt-btn { background: #fff; color: var(--green-deep); border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .video-ext-link { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-decoration: none; }
 
-    .keypoint-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      background: #f8fcfa;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.55;
-    }
+    .pin-video-box { background: var(--bg-canvas); border: 1px dashed #6ee7b7; border-radius: 16px; padding: 14px; }
+    .pin-video-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pinned-videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+    .pinned-video-item { background: var(--surface); border: 1px solid #a7f3d0; border-radius: 14px; overflow: hidden; }
+    .pinned-video-frame { width: 100%; aspect-ratio: 16 / 9; border: none; display: block; }
+    .pinned-video-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--green-deep); background: var(--green-soft); }
 
-    .keypoint-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
+    /* Q&A TUTOR */
+    .qa-messages { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .qa-bubble { padding: 11px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; max-width: 88%; white-space: pre-wrap; }
+    .qa-user { align-self: flex-end; background: linear-gradient(135deg, #10b981, #059669); color: white; border-bottom-right-radius: 4px; }
+    .qa-ai { align-self: flex-start; background: var(--green-soft); border: 1px solid #a7f3d0; border-bottom-left-radius: 4px; }
+    .qa-input-row { display: flex; gap: 10px; }
+    .qa-input { flex: 1; padding: 11px 14px; border-radius: 13px; border: 1px solid #a7f3d0; font-family: inherit; font-size: 13.5px; outline: none; }
 
-    .kp-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--green-light);
-      color: var(--green-deep);
-      font-size: 12px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
+    /* FLASHCARDS & QUIZ */
+    .difficulty-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .diff-pill { padding: 7px 14px; border-radius: 999px; border: 1px solid #d1fae5; background: var(--surface); color: #475569; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .diff-pill.active-diff { background: linear-gradient(135deg, #10b981, #059669); color: white; border-color: #6ee7b7; box-shadow: 5px 3px 16px rgba(16, 185, 129, 0.34); }
 
-    .kp-yt-btn {
-      flex-shrink: 0;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--green-deep);
-      background: var(--green-soft);
-      border: 1px solid #a7f3d0;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: 0.15s;
-      white-space: nowrap;
-    }
-    .kp-yt-btn:hover {
-      background: #d1fae5;
-      transform: translateY(-1px);
-    }
+    .flip-stage-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
+    .flip-scene { width: 100%; max-width: 550px; height: 295px; perspective: 1200px; margin-bottom: 18px; }
+    .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; cursor: pointer; }
+    .flip-card-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 24px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 36px rgba(5, 150, 105, 0.14); border: 1px solid #a7f3d0; }
+    .flip-face-front { background: linear-gradient(145deg, #fff 0%, #f0fdf4 100%); }
+    .flip-face-back { background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%); color: white; transform: rotateY(180deg); }
+    .flip-card-top, .flip-card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .flip-card-body { font-size: 17.5px; font-weight: 700; line-height: 1.5; text-align: center; margin: auto 0; padding: 0 10px; overflow-y: auto; }
+    .flashcard-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .card-counter-label { font-size: 13px; font-weight: 700; color: var(--green-deep); min-width: 100px; text-align: center; }
 
-    /* Inline Concept Spotlight Player */
-    .concept-spotlight-box {
-      display: none;
-      margin-top: 16px;
-      background: linear-gradient(145deg, #f0fdf4, #ecfdf5);
-      border: 1.5px solid #6ee7b7;
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    /* EMBEDDED YOUTUBE VIDEO EXPLANATIONS SECTION */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .video-topic-card {
-      background: linear-gradient(145deg, #f8fcfa 0%, #ecfdf5 100%);
-      border: 1px solid #a7f3d0;
-      border-radius: 18px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 11px;
-      transition: 0.18s;
-    }
-
-    .video-topic-card:hover {
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.14);
-    }
-
-    .video-topic-tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--green-deep);
-      background: #d1fae5;
-      padding: 4px 10px;
-      border-radius: 999px;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-
-    .video-card-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-dark);
-      margin-bottom: 4px;
-      line-height: 1.35;
-    }
-
-    .video-card-reason {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .video-embed-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #064e3b;
-      border: 1px solid #6ee7b7;
-    }
-
-    .video-embed-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    .video-card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .video-alt-btn {
-      background: #ffffff;
-      color: var(--green-deep);
-      border: 1px solid #a7f3d0;
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: 0.15s;
-    }
-    .video-alt-btn:hover { background: #d1fae5; }
-
-    .video-ext-link {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-decoration: none;
-    }
-    .video-ext-link:hover { color: var(--green-deep); text-decoration: underline; }
-
-    .pin-video-box {
-      background: var(--bg-canvas);
-      border: 1px dashed #6ee7b7;
-      border-radius: 16px;
-      padding: 15px;
-    }
-
-    .pin-video-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pinned-videos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .pinned-video-item {
-      background: var(--surface);
-      border: 1px solid #a7f3d0;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pinned-video-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border: none;
-      display: block;
-    }
-
-    .pinned-video-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--green-deep);
-      background: var(--green-soft);
-    }
-
-    /* Lesson Q&A Tutor Chat */
-    .qa-messages {
-      max-height: 300px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-right: 4px;
-    }
-
-    .qa-bubble {
-      padding: 12px 15px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      max-width: 88%;
-      white-space: pre-wrap;
-    }
-
-    .qa-user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      border-bottom-right-radius: 4px;
-    }
-
-    .qa-ai {
-      align-self: flex-start;
-      background: var(--green-soft);
-      border: 1px solid #a7f3d0;
-      color: var(--text-dark);
-      border-bottom-left-radius: 4px;
-    }
-
-    .qa-input-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .qa-input {
-      flex: 1;
-      padding: 12px 15px;
-      border-radius: 13px;
-      border: 1px solid #a7f3d0;
-      font-family: inherit;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .qa-input:focus { border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
-
-    /* DIFFICULTY PILLS */
-    .difficulty-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .diff-pill {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid #d1fae5;
-      background: var(--surface);
-      color: #475569;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.18s ease;
-    }
-
-    .diff-pill:hover {
-      border-color: var(--green-bright);
-      color: var(--green-deep);
-    }
-
-    .diff-pill.active-diff {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      border-color: #6ee7b7;
-      box-shadow: 5px 3px 16px rgba(16, 185, 129, 0.34);
-    }
-
-    /* SINGLE 3D FLIP FLASHCARD STAGE */
-    .flip-stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px 0;
-    }
-
-    .flip-scene {
-      width: 100%;
-      max-width: 560px;
-      height: 310px;
-      perspective: 1200px;
-      margin-bottom: 20px;
-    }
-
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-      cursor: pointer;
-    }
-
-    .flip-card-inner.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 24px;
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 14px 36px rgba(5, 150, 105, 0.14);
-      border: 1px solid #a7f3d0;
-      overflow: hidden;
-    }
-
-    .flip-face-front {
-      background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
-      color: var(--text-dark);
-    }
-
-    .flip-face-back {
-      background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%);
-      color: white;
-      transform: rotateY(180deg);
-    }
-
-    .card-lilypad-watermark {
-      position: absolute;
-      right: -12px;
-      bottom: -12px;
-      opacity: 0.14;
-      pointer-events: none;
-    }
-
-    .flip-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      position: relative;
-      z-index: 2;
-    }
-
-    .flip-card-body {
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.5;
-      text-align: center;
-      margin: auto 0;
-      padding: 0 12px;
-      overflow-y: auto;
-      position: relative;
-      z-index: 2;
-    }
-
-    .flip-face-back .flip-card-body {
-      font-size: 16.5px;
-      font-weight: 600;
-    }
-
-    .flip-card-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      opacity: 0.85;
-      position: relative;
-      z-index: 2;
-    }
-
-    .flashcard-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .card-counter-label {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--green-deep);
-      min-width: 110px;
-      text-align: center;
-    }
-
-    /* PRACTICE QUIZ CONTROLS & DROPDOWN EXPLANATION */
-    .quiz-setup-bar {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      background: var(--green-soft);
-      border: 1px solid #a7f3d0;
-      padding: 16px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-    }
-
-    .quiz-count-input {
-      width: 76px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #6ee7b7;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
-    }
-
-    .quiz-score-banner {
-      background: linear-gradient(135deg, #065f46, #059669);
-      color: white;
-      padding: 16px 20px;
-      border-radius: 16px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: var(--shadow-banner);
-    }
-
-    .quiz-item {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .quiz-item:last-child { border-bottom: none; }
-    .quiz-q { font-size: 14.5px; font-weight: 700; margin-bottom: 12px; line-height: 1.45; }
-    .quiz-options { display: grid; gap: 9px; }
-
-    .quiz-opt {
-      text-align: left;
-      padding: 12px 15px;
-      border-radius: 12px;
-      border: 1.5px solid #d1fae5;
-      background: #f8fcfa;
-      font-family: inherit;
-      font-size: 13.5px;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .quiz-opt:hover:not(:disabled) {
-      border-color: var(--green-bright);
-      background: var(--green-soft);
-    }
-
-    .quiz-opt.selected-opt {
-      border-color: var(--green-main);
-      background: #d1fae5;
-      font-weight: 700;
-      color: var(--green-deep);
-      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.2);
-    }
-
-    .quiz-opt.correct-opt {
-      background: #d1fae5;
-      border-color: #059669;
-      color: #064e3b;
-      font-weight: 700;
-    }
-
-    .quiz-opt.wrong-opt {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #991b1b;
-      font-weight: 600;
-    }
-
-    .why-dropdown-btn {
-      margin-top: 10px;
-      background: var(--green-soft);
-      color: var(--green-deep);
-      border: 1px solid #a7f3d0;
-      padding: 7px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.15s;
-    }
-    .why-dropdown-btn:hover { background: #d1fae5; }
-
-    .why-explanation-box {
-      display: none;
-      margin-top: 10px;
-      padding: 13px 15px;
-      background: #f0fdf4;
-      border-left: 4px solid #10b981;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #1e293b;
-    }
+    .quiz-setup-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--green-soft); border: 1px solid #a7f3d0; padding: 15px; border-radius: 16px; margin-bottom: 18px; }
+    .quiz-count-input { width: 72px; padding: 8px 10px; border-radius: 10px; border: 1px solid #6ee7b7; font-family: inherit; font-size: 14px; font-weight: 700; text-align: center; outline: none; }
+    .quiz-score-banner { background: linear-gradient(135deg, #065f46, #059669); color: white; padding: 15px 18px; border-radius: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .quiz-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .quiz-q { font-size: 14.5px; font-weight: 700; margin-bottom: 11px; line-height: 1.45; }
+    .quiz-options { display: grid; gap: 8px; }
+    .quiz-opt { text-align: left; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #d1fae5; background: #f8fcfa; font-family: inherit; font-size: 13.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .quiz-opt.selected-opt { border-color: var(--green-main); background: #d1fae5; font-weight: 700; color: var(--green-deep); }
+    .quiz-opt.correct-opt { background: #d1fae5; border-color: #059669; color: #064e3b; font-weight: 700; }
+    .quiz-opt.wrong-opt { background: #fee2e2; border-color: #ef4444; color: #991b1b; font-weight: 600; }
+    .why-dropdown-btn { margin-top: 9px; background: var(--green-soft); color: var(--green-deep); border: 1px solid #a7f3d0; padding: 6px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
+    .why-explanation-box { display: none; margin-top: 9px; padding: 12px 14px; background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 10px; font-size: 13px; line-height: 1.55; }
     .why-explanation-box.open { display: block; }
 
-    /* RIGHT PROFILE & STUDY TO-DO SIDEBAR */
-    .sidebar-right {
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 24px 20px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    /* RIGHT SIDEBAR */
+    .sidebar-right { background: var(--surface); border-left: 1px solid var(--border); padding: 22px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .profile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .profile-top h3 { font-size: 15px; font-weight: 700; }
-
-    .avatar-ring-wrap {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 12px;
-      display: grid;
-      place-items: center;
-    }
+    .avatar-ring-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 12px; display: grid; place-items: center; }
     .avatar-ring-wrap svg.ring-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-
-    .avatar-circle {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #d1fae5, #6ee7b7);
-      display: grid;
-      place-items: center;
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--green-deep);
-    }
-
-    .frog-pin-badge {
-      position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid #6ee7b7;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 10px rgba(4, 120, 87, 0.2);
-    }
-
-    .greeting-box { text-align: center; margin-bottom: 18px; }
+    .avatar-circle { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #d1fae5, #6ee7b7); display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--green-deep); }
+    .frog-pin-badge { position: absolute; right: 2px; bottom: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #6ee7b7; display: grid; place-items: center; }
+    .greeting-box { text-align: center; margin-bottom: 16px; }
     .greeting-title { font-size: 15px; font-weight: 700; cursor: pointer; }
     .greeting-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
 
-    /* TO-DO LIST WIDGET */
-    .todo-card {
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-    }
+    .todo-card { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 18px; padding: 15px; }
+    .todo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .todo-header h4 { font-size: 14px; font-weight: 800; }
+    .todo-progress-track { height: 7px; background: #d1fae5; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .todo-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #047857); transition: width 0.3s ease; }
+    .todo-complete-banner { display: none; background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 12px; font-weight: 700; padding: 9px 11px; border-radius: 12px; text-align: center; margin-bottom: 10px; }
+    .todo-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 11px; }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 8px 10px; border-radius: 11px; font-size: 12.5px; }
+    .todo-item.done { background: #f0fdf4; border-color: #a7f3d0; }
+    .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .todo-checkbox { width: 17px; height: 17px; accent-color: #059669; cursor: pointer; flex-shrink: 0; }
+    .todo-text { line-height: 1.35; font-weight: 600; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--text-muted); }
+    .todo-del { border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .todo-add-row { display: flex; gap: 6px; margin-bottom: 9px; }
+    .todo-add-input { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #a7f3d0; font-family: inherit; font-size: 12px; outline: none; }
 
-    .todo-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .todo-header h4 { font-size: 14px; font-weight: 800; color: var(--text-dark); }
-
-    .todo-progress-track {
-      height: 7px;
-      background: #d1fae5;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .todo-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10b981, #047857);
-      transition: width 0.3s ease;
-    }
-
-    .todo-complete-banner {
-      display: none;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 10px 12px;
-      border-radius: 12px;
-      text-align: center;
-      margin-bottom: 12px;
-      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.3);
-    }
-
-    .todo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 9px 11px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      transition: 0.15s;
-    }
-
-    .todo-item.done {
-      background: #f0fdf4;
-      border-color: #a7f3d0;
-    }
-
-    .todo-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .todo-checkbox {
-      width: 18px;
-      height: 18px;
-      accent-color: #059669;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .todo-text {
-      line-height: 1.35;
-      font-weight: 600;
-      color: var(--text-dark);
-    }
-
-    .todo-item.done .todo-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .todo-del {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      cursor: pointer;
-      font-size: 14px;
-      padding: 0 4px;
-    }
-    .todo-del:hover { color: #dc2626; }
-
-    .todo-add-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .todo-add-input {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid #a7f3d0;
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .status-banner {
-      background: var(--green-soft);
-      border: 1px solid #a7f3d0;
-      color: var(--green-deep);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    .error-banner {
-      background: #fee2e2;
-      color: #991b1b;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .empty-state {
-      background: var(--surface);
-      border: 1px dashed #a7f3d0;
-      border-radius: 18px;
-      padding: 32px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13.5px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .status-banner { background: var(--green-soft); border: 1px solid #a7f3d0; color: var(--green-deep); padding: 11px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; }
+    .error-banner { background: #fee2e2; color: #991b1b; padding: 11px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; line-height: 1.5; }
+    .empty-state { background: var(--surface); border: 1px dashed #a7f3d0; border-radius: 18px; padding: 30px 18px; text-align: center; color: var(--text-muted); font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
     @media (max-width: 1140px) {
       .app-layout { grid-template-columns: 225px 1fr; }
-      .sidebar-right {
-        grid-column: 1 / -1;
-        position: static;
-        height: auto;
-        border-left: none;
-        border-top: 1px solid var(--border);
-      }
+      .sidebar-right { grid-column: 1 / -1; position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
-
     @media (max-width: 768px) {
       .app-layout { grid-template-columns: 1fr; }
-      .sidebar-left {
-        position: static;
-        height: auto;
-        flex-direction: row;
-        align-items: center;
-        padding: 12px 16px;
-        overflow-x: auto;
-      }
+      .sidebar-left { position: static; height: auto; flex-direction: row; align-items: center; padding: 12px 16px; overflow-x: auto; }
       .brand { margin-bottom: 0; }
       .nav-section-title, .saved-list, .sidebar-bottom { display: none; }
       .nav-links { display: flex; gap: 6px; }
-      .nav-item { padding: 8px 12px; margin-bottom: 0; white-space: nowrap; }
+      .nav-item { padding: 8px 11px; margin-bottom: 0; white-space: nowrap; }
       .upload-grid, .video-grid { grid-template-columns: 1fr; }
-      .main-center { padding: 18px; }
-      .flip-scene { height: 280px; }
-      .frog-hero-decor { opacity: 0.25; }
+      .main-center { padding: 16px; }
+      .flip-scene { height: 270px; }
     }
   </style>
 </head>
 <body>
-  <!-- FIRST-TIME NICKNAME WELCOME SCREEN -->
   <div class="welcome-overlay" id="welcomeOverlay">
     <div class="welcome-card">
-      <div class="welcome-badge">
-        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
-          <circle cx="20" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-          <circle cx="44" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-          <ellipse cx="32" cy="36" rx="24" ry="19" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-          <ellipse cx="32" cy="41" rx="16" ry="11" fill="#a7f3d0"/>
-          <circle cx="20" cy="18" r="5" fill="#064e3b"/>
-          <circle cx="44" cy="18" r="5" fill="#064e3b"/>
-          <circle cx="18.5" cy="16.5" r="2" fill="#ffffff"/>
-          <circle cx="42.5" cy="16.5" r="2" fill="#ffffff"/>
-          <ellipse cx="15" cy="34" rx="4" ry="2.5" fill="#fda4af" opacity="0.85"/>
-          <ellipse cx="49" cy="34" rx="4" ry="2.5" fill="#fda4af" opacity="0.85"/>
-          <path d="M25 36C27.5 39.5 36.5 39.5 39 36" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="welcome-badge" data-frog="44"></div>
       <h2>Welcome to MindMetrics</h2>
-      <p>Before we hop into your study dashboard, what nickname should we call you? Your reviewers, handwritten notes, and objectives stay saved offline automatically.</p>
-      <input
-        type="text"
-        id="nicknameInput"
-        class="nickname-input"
-        placeholder="Type your nickname..."
-        maxlength="24"
-        onkeydown="if(event.key === 'Enter') saveNickname()"
-      />
+      <p>What nickname should we call you? Your reviewers, handwritten notes, flashcards, and study goals save locally so you can study anytime—even offline.</p>
+      <input type="text" id="nicknameInput" class="nickname-input" placeholder="Type your nickname..." maxlength="24" onkeydown="if(event.key === 'Enter') saveNickname()" />
       <button class="btn-primary" style="width:100%;" onclick="saveNickname()">Hop Into MindMetrics →</button>
     </div>
   </div>
 
   <div class="app-layout">
-    <!-- LEFT NAVIGATION SIDEBAR -->
     <aside class="sidebar-left">
       <div>
         <div class="brand">
-          <div class="brand-icon">
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-              <circle cx="20" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3"/>
-              <circle cx="44" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3"/>
-              <ellipse cx="32" cy="36" rx="24" ry="19" fill="#34d399" stroke="#047857" stroke-width="3"/>
-              <circle cx="20" cy="18" r="5" fill="#064e3b"/>
-              <circle cx="44" cy="18" r="5" fill="#064e3b"/>
-              <circle cx="18.5" cy="16.5" r="2" fill="#ffffff"/>
-              <circle cx="42.5" cy="16.5" r="2" fill="#ffffff"/>
-              <ellipse cx="15" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
-              <ellipse cx="49" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
-              <path d="M25 36C27.5 39.5 36.5 39.5 39 36" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          </div>
+          <div class="brand-icon" data-frog="26"></div>
           <span class="brand-name">MindMetrics</span>
         </div>
 
@@ -1425,7 +282,6 @@
       </div>
     </aside>
 
-    <!-- CENTER TABBED WORKSPACE -->
     <main class="main-center">
       <div class="lesson-header-bar">
         <div class="header-pills-group">
@@ -1435,41 +291,24 @@
         <button class="btn-soft" onclick="switchTab('upload')">+ Upload New File</button>
       </div>
 
-      <!-- TAB 1: REVIEWER + VIDEO EXPLANATIONS + LESSON Q&A -->
       <section class="tab-view" id="tab-reviewer">
         <div id="reviewerEmptyState" class="empty-state" style="display:none;">
-          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-            <ellipse cx="32" cy="54" rx="24" ry="6" fill="#a7f3d0"/>
-            <circle cx="21" cy="20" r="9" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-            <circle cx="43" cy="20" r="9" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-            <ellipse cx="32" cy="36" rx="22" ry="17" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
-            <circle cx="21" cy="20" r="4.5" fill="#064e3b"/>
-            <circle cx="43" cy="20" r="4.5" fill="#064e3b"/>
-            <circle cx="19.5" cy="18.5" r="1.8" fill="#ffffff"/>
-            <circle cx="41.5" cy="18.5" r="1.8" fill="#ffffff"/>
-            <ellipse cx="16" cy="35" rx="3.5" ry="2.2" fill="#fda4af"/>
-            <ellipse cx="48" cy="35" rx="3.5" ry="2.2" fill="#fda4af"/>
-            <path d="M26 36C28 39 36 39 38 36" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+          <div data-frog="52"></div>
           <div>No lesson selected yet. Click <strong>+ Upload New File</strong> or write in <strong>✍️ Handwritten Notes</strong> to create a reviewer!</div>
         </div>
 
         <div id="reviewerContentWrap">
-          <!-- Study Reviewer Card -->
           <div class="panel-card">
             <div class="panel-header">
               <h2 class="panel-title" id="reviewerTitle">Study Reviewer</h2>
               <span class="pill-badge">🐸 Lesson Overview</span>
             </div>
             <div class="summary-box" id="reviewerSummary"></div>
-
             <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Key Concepts & Takeaways</h3>
             <div class="keypoints-list" id="keypointsList"></div>
-
             <div class="concept-spotlight-box" id="conceptSpotlightBox"></div>
           </div>
 
-          <!-- Embedded YouTube Video Explanations by Topic Card -->
           <div class="panel-card">
             <div class="panel-header">
               <h2 class="panel-title">🎥 Video Explanations by Topic</h2>
@@ -1478,31 +317,19 @@
                 <button class="btn-soft" style="padding:6px 12px; font-size:11.5px;" id="refreshVideosBtn" onclick="generateLessonVideos()">↻ Refresh Topics</button>
               </div>
             </div>
-
             <div id="videoLoadingBanner" class="status-banner">🐸 Loading playable topic videos right inside your lesson...</div>
             <div id="videoTopicGrid" class="video-grid"></div>
 
-            <!-- Pin Any Custom YouTube Video -->
             <div class="pin-video-box">
-              <div style="font-size:12.5px; font-weight:700; color:var(--green-deep); margin-bottom:8px;">
-                📌 Have another YouTube link? Paste it to pin & play here:
-              </div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--green-deep); margin-bottom:8px;">📌 Have another YouTube link? Paste it to pin & play here:</div>
               <div class="pin-video-row">
-                <input
-                  type="text"
-                  id="pinYoutubeInput"
-                  class="qa-input"
-                  style="padding:9px 13px; font-size:12.5px;"
-                  placeholder="Paste any YouTube link (e.g., https://www.youtube.com/watch?v=...)"
-                  onkeydown="if(event.key === 'Enter') pinYoutubeVideo()"
-                />
+                <input type="text" id="pinYoutubeInput" class="qa-input" style="padding:9px 13px; font-size:12.5px;" placeholder="Paste any YouTube link (e.g., https://www.youtube.com/watch?v=...)" onkeydown="if(event.key === 'Enter') pinYoutubeVideo()" />
                 <button class="btn-primary" style="padding:9px 16px; font-size:12.5px;" onclick="pinYoutubeVideo()">Pin Video</button>
               </div>
               <div id="pinnedVideosContainer" class="pinned-videos-grid"></div>
             </div>
           </div>
 
-          <!-- Ask Questions About the Lesson -->
           <div class="panel-card">
             <div class="panel-header">
               <h2 class="panel-title">Ask Questions About This Lesson</h2>
@@ -1510,32 +337,23 @@
             </div>
             <div class="qa-messages" id="qaMessages"></div>
             <div class="qa-input-row">
-              <input
-                type="text"
-                id="qaInput"
-                class="qa-input"
-                placeholder="Ask anything you don't understand about this lesson..."
-                onkeydown="if(event.key === 'Enter') askLessonQuestion()"
-              />
+              <input type="text" id="qaInput" class="qa-input" placeholder="Ask anything you don't understand about this lesson..." onkeydown="if(event.key === 'Enter') askLessonQuestion()" />
               <button class="btn-primary" id="qaSendBtn" onclick="askLessonQuestion()">Ask</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: HANDWRITTEN NOTES PAD & SCANNER (WORKS ONLINE & OFFLINE) -->
       <section class="tab-view" id="tab-handwriting">
         <div class="panel-card">
           <div class="panel-header">
             <h2 class="panel-title">✍️ Handwritten Notes Pad</h2>
             <span class="pill-badge">🐸 Works Online & Offline</span>
           </div>
-
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            Write your notes using a stylus, finger, or mouse. Your pages save automatically offline, and clicking <strong>Scan & Create Reviewer</strong> turns your handwriting into a full study reviewer.
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:13px;">
+            Write your notes with a stylus, finger, or mouse (or snap a photo of notebook paper). Your pages save automatically offline, and clicking <strong>Scan Handwriting & Create Reviewer</strong> turns them into a study reviewer.
           </p>
 
-          <!-- Drawing Toolbar -->
           <div class="hw-toolbar">
             <div class="hw-tool-group">
               <button class="color-dot-btn active-tool" style="background:#0f172a;" title="Black Ink" onclick="setPenColor('#0f172a', this)"></button>
@@ -1554,23 +372,24 @@
             <div class="hw-tool-group">
               <button class="hw-chip-btn" id="paperStyleBtn" onclick="togglePaperStyle()">📏 Lined: On</button>
               <button class="hw-chip-btn" onclick="undoHandwritingStroke()">↶ Undo</button>
-              <button class="hw-chip-btn" onclick="clearCurrentHandwritingPage()">🗑️ Clear Page</button>
+              <button class="hw-chip-btn" onclick="clearCurrentHandwritingPage()">🗑️ Clear</button>
+              <label class="hw-chip-btn" style="cursor:pointer;" title="Import photo of handwritten paper">
+                📷 Paper Photo
+                <input type="file" id="hwPhotoInput" accept="image/*" style="display:none;" onchange="importHandwritingPhoto(event)" />
+              </label>
             </div>
           </div>
 
-          <!-- Canvas Notebook Surface -->
           <div class="hw-canvas-shell lined-paper" id="hwCanvasShell">
-            <canvas id="handwritingCanvas" width="900" height="500"></canvas>
+            <canvas id="handwritingCanvas" width="900" height="480"></canvas>
           </div>
 
-          <!-- Multi-Page Controls -->
           <div class="hw-page-bar">
             <div class="hw-tool-group">
               <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="prevHwPageBtn" onclick="changeHandwritingPage(-1)">← Prev Page</button>
               <span class="card-counter-label" id="hwPageIndicator">Page 1 of 1</span>
               <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="nextHwPageBtn" onclick="changeHandwritingPage(1)">Next Page →</button>
             </div>
-
             <div class="hw-tool-group">
               <button class="btn-soft" style="padding:7px 13px; font-size:12px;" onclick="addHandwritingPage()">+ Add Page</button>
               <button class="hw-chip-btn" id="delHwPageBtn" onclick="deleteCurrentHandwritingPage()" style="display:none;">Delete Page</button>
@@ -1580,20 +399,18 @@
           <div id="hwStatusBanner" class="status-banner">🐸 Scanning your handwritten notes...</div>
           <div id="hwErrorBanner" class="error-banner"></div>
 
-          <!-- Scan & Reviewer Action Buttons -->
           <div class="hw-action-row">
             <button class="btn-primary" style="flex:2; min-width:220px;" id="scanHwBtn" onclick="scanHandwritingToReviewer()">
               ✨ Scan Handwriting & Create Reviewer
             </button>
-            <button class="btn-soft" style="flex:1; min-width:180px;" id="previewOcrBtn" onclick="previewHandwritingText()">
+            <button class="btn-soft" style="flex:1; min-width:170px;" id="previewOcrBtn" onclick="previewHandwritingText()">
               🔍 Preview Scanned Text
             </button>
           </div>
 
-          <!-- Editable Scanned Text Preview Box -->
           <div class="hw-ocr-preview" id="hwOcrPreviewBox">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
-              <strong style="font-size:13px; color:var(--green-deep);">Scanned Text (Edit if needed before generating):</strong>
+              <strong style="font-size:13px; color:var(--green-deep);">Scanned Text (Edit if needed before creating reviewer):</strong>
               <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="createReviewerFromEditedHwText()">
                 Create Reviewer from Text →
               </button>
@@ -1603,14 +420,12 @@
         </div>
       </section>
 
-      <!-- TAB 3: FLASHCARDS (1 AT A TIME, 3D FLIP, DIFFICULTY SELECTOR) -->
       <section class="tab-view" id="tab-flashcards">
         <div class="panel-card">
           <div class="panel-header">
             <h2 class="panel-title">Flashcard Deck</h2>
             <span class="pill-badge" id="flashcardDiffBadge">Medium Difficulty</span>
           </div>
-
           <div class="difficulty-bar">
             <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Difficulty:</span>
             <button class="diff-pill" data-diff="Easy" onclick="selectFlashcardDifficulty('Easy')">Easy</button>
@@ -1618,15 +433,12 @@
             <button class="diff-pill" data-diff="Hard" onclick="selectFlashcardDifficulty('Hard')">Hard</button>
             <button class="diff-pill" data-diff="Challenging" onclick="selectFlashcardDifficulty('Challenging')">Challenging</button>
           </div>
-
           <div id="flashcardLoading" class="status-banner">🐸 Hopping through your notes to build flashcards...</div>
           <div id="flashcardError" class="error-banner"></div>
-
           <div id="flashcardStageContainer"></div>
         </div>
       </section>
 
-      <!-- TAB 4: SEPARATE NOTES TAB -->
       <section class="tab-view" id="tab-notes">
         <div class="panel-card">
           <div class="panel-header">
@@ -1636,30 +448,21 @@
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
             Write your own summaries, formulas, or reminders for this lesson. Everything saves automatically offline to your browser history.
           </p>
-          <textarea
-            id="personalNotesEditor"
-            class="notes-area"
-            style="min-height: 320px; font-size: 14px;"
-            placeholder="Start typing your study notes here..."
-            oninput="savePersonalNotes()"
-          ></textarea>
+          <textarea id="personalNotesEditor" class="notes-area" style="min-height:320px; font-size:14px;" placeholder="Start typing your study notes here..." oninput="savePersonalNotes()"></textarea>
         </div>
       </section>
 
-      <!-- TAB 5: SEPARATE PRACTICE QUIZ TAB -->
       <section class="tab-view" id="tab-quiz">
         <div class="panel-card">
           <div class="panel-header">
             <h2 class="panel-title">Practice Quiz</h2>
             <span class="pill-badge">Custom Test</span>
           </div>
-
           <div class="quiz-setup-bar">
             <div>
               <label style="font-size:12px; font-weight:700; display:block; margin-bottom:5px;">Number of Questions:</label>
               <input type="number" id="quizCountInput" class="quiz-count-input" value="5" min="1" max="20" />
             </div>
-
             <div style="flex:1; min-width:220px;">
               <label style="font-size:12px; font-weight:700; display:block; margin-bottom:5px;">Difficulty Level:</label>
               <div class="difficulty-bar" style="margin-bottom:0;">
@@ -1669,49 +472,20 @@
                 <button class="diff-pill quiz-diff-pill" data-qdiff="Challenging" onclick="selectQuizDifficulty('Challenging')">Challenging</button>
               </div>
             </div>
-
             <button class="btn-primary" id="generateQuizBtn" onclick="generateCustomQuiz()">Generate Quiz</button>
           </div>
-
           <div id="quizLoading" class="status-banner">🐸 Preparing your custom practice questions...</div>
           <div id="quizError" class="error-banner"></div>
           <div id="quizArea"></div>
         </div>
       </section>
 
-      <!-- TAB 6: UPLOAD NEW FILE / LESSON -->
       <section class="tab-view" id="tab-upload">
         <section class="hero-banner">
           <div class="hero-tag">MindMetrics Study Buddy</div>
           <h1 class="hero-title">Upload Any File to Build Your Study Reviewer</h1>
           <p class="hero-sub">Supports PDF, Word (.docx), PowerPoint (.pptx), Excel, textbook photos, and text notes.</p>
-
-          <svg class="frog-hero-decor" width="185" height="150" viewBox="0 0 190 155" fill="none">
-            <path d="M28 24C29.5 34 33 37.5 43 39C33 40.5 29.5 44 28 54C26.5 44 23 40.5 13 39C23 37.5 26.5 34 28 24Z" fill="#a7f3d0" opacity="0.75"/>
-            <path d="M164 18C165 25 167.5 27.5 174.5 28.5C167.5 29.5 165 32 164 39C163 32 160.5 29.5 153.5 28.5C160.5 27.5 163 25 164 18Z" fill="#ffffff" opacity="0.65"/>
-            <ellipse cx="98" cy="134" rx="74" ry="16" fill="#047857"/>
-            <ellipse cx="98" cy="131" rx="70" ry="13" fill="#34d399"/>
-            <path d="M98 131L152 123L146 136Z" fill="#059669"/>
-            <ellipse cx="98" cy="105" rx="34" ry="26" fill="#6ee7b7" stroke="#064e3b" stroke-width="3"/>
-            <ellipse cx="98" cy="109" rx="21" ry="16" fill="#d1fae5"/>
-            <ellipse cx="68" cy="126" rx="13" ry="6" fill="#34d399" stroke="#064e3b" stroke-width="2.5"/>
-            <ellipse cx="128" cy="126" rx="13" ry="6" fill="#34d399" stroke="#064e3b" stroke-width="2.5"/>
-            <circle cx="76" cy="54" r="15" fill="#6ee7b7" stroke="#064e3b" stroke-width="3"/>
-            <circle cx="120" cy="54" r="15" fill="#6ee7b7" stroke="#064e3b" stroke-width="3"/>
-            <ellipse cx="98" cy="76" rx="38" ry="26" fill="#6ee7b7" stroke="#064e3b" stroke-width="3"/>
-            <circle cx="76" cy="54" r="8" fill="#064e3b"/>
-            <circle cx="120" cy="54" r="8" fill="#064e3b"/>
-            <circle cx="73.5" cy="51.5" r="3" fill="#ffffff"/>
-            <circle cx="117.5" cy="51.5" r="3" fill="#ffffff"/>
-            <circle cx="76" cy="54" r="12" stroke="#fef08a" stroke-width="2.5"/>
-            <circle cx="120" cy="54" r="12" stroke="#fef08a" stroke-width="2.5"/>
-            <line x1="88" y1="54" x2="108" y2="54" stroke="#fef08a" stroke-width="2.5"/>
-            <ellipse cx="70" cy="77" rx="6" ry="3.5" fill="#fda4af" opacity="0.9"/>
-            <ellipse cx="126" cy="77" rx="6" ry="3.5" fill="#fda4af" opacity="0.9"/>
-            <path d="M88 79C92 84 104 84 108 79" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
-            <path d="M76 98L98 103L120 98V117L98 122L76 117V98Z" fill="#ffffff" stroke="#064e3b" stroke-width="2.5" stroke-linejoin="round"/>
-            <line x1="98" y1="103" x2="98" y2="122" stroke="#064e3b" stroke-width="2"/>
-          </svg>
+          <div class="frog-hero-badge" data-frog="78"></div>
         </section>
 
         <section class="panel-card">
@@ -1719,27 +493,22 @@
             <h2 class="panel-title">Upload Material or Paste Notes</h2>
             <span class="pill-badge">Opens Reviewer First</span>
           </div>
-
           <div class="upload-grid">
             <label class="drop-zone" for="fileInput">
               <input type="file" id="fileInput" onchange="updateFileName()" />
-              <span style="font-size: 24px;">📄</span>
+              <span style="font-size:24px;">📄</span>
               <span class="drop-title" id="fileLabel">Click to upload ANY study file</span>
               <span class="drop-sub">PDF, Word (.docx), PowerPoint (.pptx), Excel, Photos, or Text</span>
             </label>
-
             <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell MindMetrics what to focus on..."></textarea>
           </div>
-
           <div id="uploadStatusBanner" class="status-banner">🐸 Scanning your file, finding topic videos, and preparing your Study Reviewer...</div>
           <div id="uploadErrorBanner" class="error-banner"></div>
-
           <button id="generateBtn" class="btn-primary" style="width:100%;" onclick="generateStudyKit()">Create Reviewer & Open Lesson</button>
         </section>
       </section>
     </main>
 
-    <!-- RIGHT PROFILE & STUDY OBJECTIVES TO-DO SIDEBAR -->
     <aside class="sidebar-right">
       <div class="profile-top">
         <h3>Study Profile</h3>
@@ -1749,22 +518,10 @@
       <div class="avatar-ring-wrap">
         <svg class="ring-svg" width="92" height="92" viewBox="0 0 92 92">
           <circle cx="46" cy="46" r="40" stroke="#d1fae5" stroke-width="6" fill="none"/>
-          <circle id="progressRing" cx="46" cy="46" r="40" stroke="#059669" stroke-width="6" fill="none"
-                  stroke-dasharray="251" stroke-dashoffset="251" stroke-linecap="round"/>
+          <circle id="progressRing" cx="46" cy="46" r="40" stroke="#059669" stroke-width="6" fill="none" stroke-dasharray="251" stroke-dashoffset="251" stroke-linecap="round"/>
         </svg>
         <div class="avatar-circle" id="avatarInitial">M</div>
-        <div class="frog-pin-badge" title="Study Frog Companion">
-          <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
-            <circle cx="20" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3.5"/>
-            <circle cx="44" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3.5"/>
-            <ellipse cx="32" cy="36" rx="24" ry="19" fill="#34d399" stroke="#047857" stroke-width="3.5"/>
-            <circle cx="20" cy="18" r="5" fill="#064e3b"/>
-            <circle cx="44" cy="18" r="5" fill="#064e3b"/>
-            <ellipse cx="15" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
-            <ellipse cx="49" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
-            <path d="M25 36C27.5 39.5 36.5 39.5 39 36" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="frog-pin-badge" data-frog="18" title="Study Frog Companion"></div>
       </div>
 
       <div class="greeting-box">
@@ -1772,37 +529,19 @@
         <div class="greeting-sub" id="objectiveRingCaption">0% of lesson objectives done</div>
       </div>
 
-      <!-- STUDY OBJECTIVES TO-DO LIST -->
       <div class="todo-card">
         <div class="todo-header">
           <h4>🐸 Study Objectives</h4>
           <span class="pill-badge" id="todoCountBadge">0/0</span>
         </div>
-
-        <div class="todo-progress-track">
-          <div class="todo-progress-fill" id="todoProgressFill"></div>
-        </div>
-
-        <div class="todo-complete-banner" id="todoCompleteBanner">
-          🐸🎉 Ribbit! All objectives completed!
-        </div>
-
+        <div class="todo-progress-track"><div class="todo-progress-fill" id="todoProgressFill"></div></div>
+        <div class="todo-complete-banner" id="todoCompleteBanner">🐸🎉 Ribbit! All objectives completed!</div>
         <div class="todo-list" id="todoListContainer"></div>
-
         <div class="todo-add-row">
-          <input
-            type="text"
-            id="newTodoInput"
-            class="todo-add-input"
-            placeholder="Add a study objective..."
-            onkeydown="if(event.key === 'Enter') addCustomObjective()"
-          />
+          <input type="text" id="newTodoInput" class="todo-add-input" placeholder="Add a study objective..." onkeydown="if(event.key === 'Enter') addCustomObjective()" />
           <button class="btn-primary" style="padding:7px 12px; font-size:12px;" onclick="addCustomObjective()">Add</button>
         </div>
-
-        <button class="btn-soft" style="width:100%; font-size:12px;" onclick="completeAllObjectives()">
-          ✓ Mark All Objectives Done
-        </button>
+        <button class="btn-soft" style="width:100%; font-size:12px;" onclick="completeAllObjectives()">✓ Mark All Objectives Done</button>
       </div>
     </aside>
   </div>
@@ -1815,9 +554,14 @@
       hwPages: 'mindmetrics_handwriting_pages_v1'
     };
 
-    let historyList = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
-    let activeKitId = localStorage.getItem(STORAGE_KEYS.activeId) || null;
-    let userName = localStorage.getItem(STORAGE_KEYS.nickname) || '';
+    let historyList = [];
+    let activeKitId = null;
+    let userName = '';
+    try {
+      historyList = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+      activeKitId = localStorage.getItem(STORAGE_KEYS.activeId) || null;
+      userName = localStorage.getItem(STORAGE_KEYS.nickname) || '';
+    } catch (e) {}
 
     let currentCardIndex = 0;
     let currentCardFlipped = false;
@@ -1829,9 +573,11 @@
     let spotlightVideoIdx = 0;
     let spotlightTopicName = '';
 
-    // Handwriting Sketchpad State
-    let hwPages = JSON.parse(localStorage.getItem(STORAGE_KEYS.hwPages) || '[{"dataUrl":null}]');
-    if (!Array.isArray(hwPages) || hwPages.length === 0) hwPages = [{ dataUrl: null }];
+    let hwPages = [{ dataUrl: null }];
+    try {
+      const savedHw = JSON.parse(localStorage.getItem(STORAGE_KEYS.hwPages) || '[{"dataUrl":null}]');
+      if (Array.isArray(savedHw) && savedHw.length > 0) hwPages = savedHw;
+    } catch (e) {}
     let currentHwPageIdx = 0;
     let hwUndoStacks = hwPages.map(() => []);
     let isDrawing = false;
@@ -1840,10 +586,16 @@
     let isEraser = false;
     let isLinedPaper = true;
 
-    // Register Offline Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
+        if (navigator.onLine && typeof Tesseract !== 'undefined') {
+          setTimeout(() => {
+            const c = document.createElement('canvas');
+            c.width = 10; c.height = 10;
+            Tesseract.recognize(c, 'eng').catch(() => {});
+          }, 3000);
+        }
       });
     }
 
@@ -1861,12 +613,26 @@
     window.addEventListener('online', updateNetworkBadge);
     window.addEventListener('offline', updateNetworkBadge);
 
+    function injectFrogMascots() {
+      document.querySelectorAll('[data-frog]').forEach(el => {
+        const s = el.dataset.frog || 28;
+        el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+          <circle cx="20" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3"/>
+          <circle cx="44" cy="18" r="10" fill="#34d399" stroke="#047857" stroke-width="3"/>
+          <ellipse cx="32" cy="36" rx="24" ry="19" fill="#34d399" stroke="#047857" stroke-width="3"/>
+          <circle cx="20" cy="18" r="5" fill="#064e3b"/>
+          <circle cx="44" cy="18" r="5" fill="#064e3b"/>
+          <circle cx="18.5" cy="16.5" r="2" fill="#fff"/>
+          <circle cx="42.5" cy="16.5" r="2" fill="#fff"/>
+          <ellipse cx="15" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
+          <ellipse cx="49" cy="34" rx="4" ry="2.5" fill="#fda4af"/>
+          <path d="M25 36C27.5 39.5 36.5 39.5 39 36" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      });
+    }
+
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function sanitizeVideoId(id) {
@@ -1883,12 +649,11 @@
         localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
         if (activeKitId) localStorage.setItem(STORAGE_KEYS.activeId, activeKitId);
         else localStorage.removeItem(STORAGE_KEYS.activeId);
-      } catch (e) {
-        console.warn('Storage limit reached:', e);
-      }
+      } catch (e) {}
     }
 
     function init() {
+      injectFrogMascots();
       updateNetworkBadge();
       initHandwritingCanvas();
 
@@ -1915,14 +680,10 @@
 
     function saveNickname() {
       const input = document.getElementById('nicknameInput').value.trim();
-      if (!input) {
-        alert('Please enter your nickname first!');
-        return;
-      }
+      if (!input) return alert('Please enter your nickname first!');
       userName = input;
-      localStorage.setItem(STORAGE_KEYS.nickname, userName);
+      try { localStorage.setItem(STORAGE_KEYS.nickname, userName); } catch (e) {}
       updateGreeting();
-
       const overlay = document.getElementById('welcomeOverlay');
       overlay.classList.add('hidden');
       setTimeout(() => { overlay.style.display = 'none'; }, 250);
@@ -1940,29 +701,23 @@
       const next = prompt('Update your nickname:', userName);
       if (next && next.trim()) {
         userName = next.trim();
-        localStorage.setItem(STORAGE_KEYS.nickname, userName);
+        try { localStorage.setItem(STORAGE_KEYS.nickname, userName); } catch (e) {}
         updateGreeting();
       }
     }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active-view'));
-      document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
-
-      const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.add('active-view');
+      document.querySelectorAll('.nav-item[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      document.getElementById(`tab-${tabName}`)?.classList.add('active-view');
     }
 
     function updateFileName() {
       const file = document.getElementById('fileInput').files[0];
-      document.getElementById('fileLabel').textContent = file
-        ? `Selected: ${file.name}`
-        : 'Click to upload ANY study file';
+      document.getElementById('fileLabel').textContent = file ? `Selected: ${file.name}` : 'Click to upload ANY study file';
     }
 
-    /* ================= HANDWRITTEN NOTES SKETCHPAD & SCANNER ================= */
+    /* HANDWRITTEN NOTES SKETCHPAD & SCANNER */
     function initHandwritingCanvas() {
       const canvas = document.getElementById('handwritingCanvas');
       if (!canvas) return;
@@ -1972,18 +727,15 @@
 
       function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
         return {
-          x: (e.clientX - rect.left) * scaleX,
-          y: (e.clientY - rect.top) * scaleY
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
         };
       }
 
       canvas.addEventListener('pointerdown', e => {
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
-        // Save snapshot for Undo before starting stroke
         if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
         hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
         if (hwUndoStacks[currentHwPageIdx].length > 15) hwUndoStacks[currentHwPageIdx].shift();
@@ -2014,7 +766,7 @@
         if (!isDrawing) return;
         isDrawing = false;
         ctx.globalCompositeOperation = 'source-over';
-        if (e && e.pointerId !== undefined) {
+        if (e?.pointerId !== undefined) {
           try { canvas.releasePointerCapture(e.pointerId); } catch {}
         }
         saveCurrentHandwritingPage();
@@ -2022,7 +774,6 @@
 
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
-
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
@@ -2030,11 +781,7 @@
       const canvas = document.getElementById('handwritingCanvas');
       if (!canvas) return;
       hwPages[currentHwPageIdx].dataUrl = canvas.toDataURL('image/png');
-      try {
-        localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages));
-      } catch (e) {
-        console.warn('Handwriting autosave quota warning:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
     }
 
     function loadHandwritingPageToCanvas(idx) {
@@ -2080,24 +827,19 @@
     function toggleEraser() {
       isEraser = !isEraser;
       document.getElementById('eraserToolBtn').classList.toggle('active-tool', isEraser);
-      if (isEraser) {
-        document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
-      }
+      if (isEraser) document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
     }
 
     function togglePaperStyle() {
       isLinedPaper = !isLinedPaper;
-      const shell = document.getElementById('hwCanvasShell');
-      const btn = document.getElementById('paperStyleBtn');
-      shell.classList.toggle('lined-paper', isLinedPaper);
-      btn.textContent = isLinedPaper ? '📏 Lined: On' : '📄 Lined: Off';
+      document.getElementById('hwCanvasShell').classList.toggle('lined-paper', isLinedPaper);
+      document.getElementById('paperStyleBtn').textContent = isLinedPaper ? '📏 Lined: On' : '📄 Lined: Off';
     }
 
     function undoHandwritingStroke() {
       const stack = hwUndoStacks[currentHwPageIdx];
       if (!stack || stack.length === 0) return;
-      const prevDataUrl = stack.pop();
-      hwPages[currentHwPageIdx].dataUrl = prevDataUrl;
+      hwPages[currentHwPageIdx].dataUrl = stack.pop();
       try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
@@ -2105,10 +847,9 @@
     function clearCurrentHandwritingPage() {
       if (!confirm('Clear everything drawn on this page?')) return;
       const canvas = document.getElementById('handwritingCanvas');
-      const ctx = canvas.getContext('2d');
       if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
       hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
       hwPages[currentHwPageIdx].dataUrl = null;
       try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
     }
@@ -2131,8 +872,7 @@
     }
 
     function deleteCurrentHandwritingPage() {
-      if (hwPages.length <= 1) return;
-      if (!confirm('Delete this handwritten page?')) return;
+      if (hwPages.length <= 1 || !confirm('Delete this handwritten page?')) return;
       hwPages.splice(currentHwPageIdx, 1);
       hwUndoStacks.splice(currentHwPageIdx, 1);
       if (currentHwPageIdx >= hwPages.length) currentHwPageIdx = hwPages.length - 1;
@@ -2140,26 +880,48 @@
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
-    // Combines all drawn pages onto a crisp white background PNG for accurate AI/OCR scanning
+    function importHandwritingPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('handwritingCanvas');
+          const ctx = canvas.getContext('2d');
+          if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
+          hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          saveCurrentHandwritingPage();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
     async function buildCombinedHandwritingDataUrl() {
       saveCurrentHandwritingPage();
       const validUrls = hwPages.map(p => p.dataUrl).filter(Boolean);
       if (validUrls.length === 0) return null;
 
-      const loadedImgs = await Promise.all(
+      const imgs = (await Promise.all(
         validUrls.map(url => new Promise(resolve => {
           const img = new Image();
           img.onload = () => resolve(img);
           img.onerror = () => resolve(null);
           img.src = url;
         }))
-      );
+      )).filter(Boolean);
 
-      const imgs = loadedImgs.filter(Boolean);
       if (imgs.length === 0) return null;
 
       const pageW = 900;
-      const pageH = 500;
+      const pageH = 480;
       const offscreen = document.createElement('canvas');
       offscreen.width = pageW;
       offscreen.height = pageH * imgs.length;
@@ -2167,54 +929,32 @@
       const octx = offscreen.getContext('2d');
       octx.fillStyle = '#ffffff';
       octx.fillRect(0, 0, offscreen.width, offscreen.height);
-
-      let hasInk = false;
-      imgs.forEach((img, idx) => {
-        octx.drawImage(img, 0, idx * pageH, pageW, pageH);
-      });
+      imgs.forEach((img, idx) => octx.drawImage(img, 0, idx * pageH, pageW, pageH));
 
       const pixels = octx.getImageData(0, 0, offscreen.width, offscreen.height).data;
+      let hasInk = false;
       for (let i = 0; i < pixels.length; i += 16) {
-        if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) {
-          hasInk = true;
-          break;
-        }
+        if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) { hasInk = true; break; }
       }
-      if (!hasInk) return null;
-
-      return offscreen.toDataURL('image/png');
+      return hasInk ? offscreen.toDataURL('image/png') : null;
     }
 
     async function runOfflineBrowserOcr(imageDataUrl) {
       if (typeof Tesseract === 'undefined') {
-        throw new Error('Offline OCR engine is not cached yet. Open the site once while online first.');
+        throw new Error('Offline OCR engine is not cached yet. Visit the site once while online first.');
       }
       const result = await Tesseract.recognize(imageDataUrl, 'eng');
       return (result?.data?.text || '').trim();
     }
 
     function buildOfflineReviewerFromText(rawText, sourceLabel = 'Handwritten Notes') {
-      const cleanLines = rawText
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(line => line.length > 2);
-
-      const titleCandidate = cleanLines[0]
-        ? cleanLines[0].slice(0, 52)
-        : `${sourceLabel} (${new Date().toLocaleDateString()})`;
-
+      const cleanLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 2);
+      const titleCandidate = cleanLines[0] ? cleanLines[0].slice(0, 52) : `${sourceLabel} (${new Date().toLocaleDateString()})`;
       const summary = cleanLines.length > 0
         ? cleanLines.slice(0, 4).join(' ')
-        : 'Scanned handwritten notes saved offline. Connect to the internet anytime to generate AI video explanations and custom quizzes.';
-
-      const keyPoints = cleanLines.length > 0
-        ? cleanLines.slice(0, 7)
-        : ['Handwritten note page saved offline.'];
-
-      const offlineCards = keyPoints.map((pt, i) => ({
-        question: `Key Concept #${i + 1} from ${titleCandidate}`,
-        answer: pt
-      }));
+        : 'Scanned handwritten notes saved offline. Connect to the internet anytime to load AI topic videos and quizzes.';
+      const keyPoints = cleanLines.length > 0 ? cleanLines.slice(0, 7) : ['Handwritten note page saved offline.'];
+      const offlineCards = keyPoints.map((pt, i) => ({ question: `Key Concept #${i + 1} (${titleCandidate})`, answer: pt }));
 
       return {
         id: 'kit_' + Date.now(),
@@ -2242,13 +982,10 @@
       const status = document.getElementById('hwStatusBanner');
       const errBox = document.getElementById('hwErrorBanner');
       const btn = document.getElementById('previewOcrBtn');
-
       errBox.style.display = 'none';
+
       const combinedUrl = await buildCombinedHandwritingDataUrl();
-      if (!combinedUrl) {
-        alert('Please write something on the canvas pad first!');
-        return;
-      }
+      if (!combinedUrl) return alert('Please write something on the canvas pad first!');
 
       btn.disabled = true;
       status.textContent = '🐸 Reading your handwriting...';
@@ -2256,7 +993,7 @@
 
       try {
         const text = await runOfflineBrowserOcr(combinedUrl);
-        document.getElementById('hwScannedTextarea').value = text || '(No clear printed words detected — you can type or edit your notes here!)';
+        document.getElementById('hwScannedTextarea').value = text || '(No clear printed words detected — type or edit your notes here!)';
         document.getElementById('hwOcrPreviewBox').style.display = 'block';
       } catch (err) {
         errBox.textContent = `Error: ${err.message}`;
@@ -2269,25 +1006,15 @@
 
     async function createReviewerFromEditedHwText() {
       const text = document.getElementById('hwScannedTextarea').value.trim();
-      if (!text) {
-        alert('Please enter or scan some note text first!');
-        return;
-      }
+      if (!text) return alert('Please enter or scan some note text first!');
       await processHandwritingPayload({ extractedText: text, base64Png: null });
     }
 
     async function scanHandwritingToReviewer() {
-      const errBox = document.getElementById('hwErrorBanner');
-      errBox.style.display = 'none';
-
+      document.getElementById('hwErrorBanner').style.display = 'none';
       const combinedUrl = await buildCombinedHandwritingDataUrl();
-      if (!combinedUrl) {
-        alert('Please write your notes on the pad first!');
-        return;
-      }
-
-      const base64Png = combinedUrl.split(',')[1];
-      await processHandwritingPayload({ extractedText: '', base64Png, fullDataUrl: combinedUrl });
+      if (!combinedUrl) return alert('Please write your notes on the pad first!');
+      await processHandwritingPayload({ extractedText: '', base64Png: combinedUrl.split(',')[1], fullDataUrl: combinedUrl });
     }
 
     async function processHandwritingPayload({ extractedText, base64Png, fullDataUrl }) {
@@ -2300,13 +1027,11 @@
       errBox.style.display = 'none';
 
       try {
-        // Offline Path: Build Reviewer locally using browser OCR
         if (!navigator.onLine) {
           status.textContent = '🟠 Offline Mode: Scanning handwriting locally in your browser...';
           const textToUse = extractedText || (await runOfflineBrowserOcr(fullDataUrl));
-          if (!textToUse) {
-            throw new Error('Could not read text clearly offline. Try writing larger or using "Preview Scanned Text" to type it in.');
-          }
+          if (!textToUse) throw new Error('Could not read text clearly offline. Write larger or click "Preview Scanned Text" to edit manually.');
+
           const offlineKit = buildOfflineReviewerFromText(textToUse, 'Handwritten Notes');
           historyList.unshift(offlineKit);
           historyList = historyList.slice(0, 20);
@@ -2318,7 +1043,6 @@
           return;
         }
 
-        // Online Path: Send handwritten image/text to Gemini Vision API for rich Reviewer
         status.textContent = '🐸 Scanning your handwritten notes with AI & building your Study Reviewer...';
         const response = await fetch('/api/generate', {
           method: 'POST',
@@ -2329,7 +1053,7 @@
             data: base64Png || null,
             extractedText: extractedText || '',
             fileName: 'Handwritten Notes',
-            notes: 'These are handwritten student study notes. Transcribe all handwritten concepts accurately and create a structured reviewer, key takeaways, topic video guides, and flashcards.'
+            notes: 'These are handwritten student study notes. Accurately transcribe all handwritten text and diagrams, then build a structured reviewer, key concepts, topic videos, and flashcards.'
           })
         });
 
@@ -2338,11 +1062,7 @@
 
         const rawObjectives = (data.objectives && data.objectives.length > 0)
           ? data.objectives
-          : [
-              'Read and understand the Study Reviewer',
-              'Complete the Flashcard deck',
-              'Pass a Practice Quiz on this topic'
-            ];
+          : ['Read and understand the Study Reviewer', 'Complete the Flashcard deck', 'Pass a Practice Quiz on this topic'];
 
         const newEntry = {
           id: 'kit_' + Date.now(),
@@ -2365,7 +1085,6 @@
         historyList = historyList.slice(0, 20);
         activeKitId = newEntry.id;
         persistHistory();
-
         renderSavedSidebar();
         loadLessonIntoViews(newEntry);
         switchTab('reviewer');
@@ -2378,20 +1097,18 @@
       }
     }
 
-    /* ================= SAVED HISTORY & LESSON VIEWS ================= */
+    /* SAVED HISTORY & LESSON VIEWS */
     function renderSavedSidebar() {
       const list = document.getElementById('savedList');
       if (historyList.length === 0) {
-        list.innerHTML = `<div class="saved-sub" style="padding: 4px 10px;">No saved lessons yet.</div>`;
+        list.innerHTML = `<div class="saved-sub" style="padding:4px 10px;">No saved lessons yet.</div>`;
         return;
       }
-
       list.innerHTML = historyList.map(kit => {
-        const isActive = kit.id === activeKitId;
         const doneTodos = (kit.todos || []).filter(t => t.done).length;
         const totalTodos = (kit.todos || []).length;
         return `
-          <div class="saved-item ${isActive ? 'active-history' : ''}" onclick="selectHistoryItem('${kit.id}')">
+          <div class="saved-item ${kit.id === activeKitId ? 'active-history' : ''}" onclick="selectHistoryItem('${kit.id}')">
             <div class="saved-left">
               <div class="saved-dot">${escapeHtml((kit.title || 'L').charAt(0).toUpperCase())}</div>
               <div class="saved-meta">
@@ -2400,8 +1117,7 @@
               </div>
             </div>
             <button class="delete-history-btn" title="Delete lesson" onclick="deleteHistoryItem(event, '${kit.id}')">×</button>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -2418,21 +1134,12 @@
     function deleteHistoryItem(event, id) {
       event.stopPropagation();
       if (!confirm('Delete this lesson from your saved history?')) return;
-
       historyList = historyList.filter(item => item.id !== id);
-      if (activeKitId === id) {
-        activeKitId = historyList[0]?.id || null;
-      }
+      if (activeKitId === id) activeKitId = historyList[0]?.id || null;
       persistHistory();
       renderSavedSidebar();
-
-      if (activeKitId) {
-        loadLessonIntoViews(historyList[0]);
-        switchTab('reviewer');
-      } else {
-        renderNoLessonState();
-        switchTab('upload');
-      }
+      if (activeKitId) { loadLessonIntoViews(historyList[0]); switchTab('reviewer'); }
+      else { renderNoLessonState(); switchTab('upload'); }
     }
 
     function renderNoLessonState() {
@@ -2453,18 +1160,11 @@
 
       document.getElementById('reviewerTitle').textContent = kit.title || 'Study Reviewer';
       document.getElementById('reviewerSummary').textContent = kit.summary || '';
-      const kpList = document.getElementById('keypointsList');
-      kpList.innerHTML = (kit.keyPoints || []).map((pt, idx) => `
+      document.getElementById('keypointsList').innerHTML = (kit.keyPoints || []).map((pt, idx) => `
         <div class="keypoint-item">
-          <div class="keypoint-left">
-            <div class="kp-num">${idx + 1}</div>
-            <div>${escapeHtml(pt)}</div>
-          </div>
-          <button class="kp-yt-btn" onclick="watchKeyConcept(${idx})" title="Play a video explaining this concept right here">
-            ▶ Watch
-          </button>
-        </div>
-      `).join('');
+          <div class="keypoint-left"><div class="kp-num">${idx + 1}</div><div>${escapeHtml(pt)}</div></div>
+          <button class="kp-yt-btn" onclick="watchKeyConcept(${idx})">▶ Watch</button>
+        </div>`).join('');
 
       renderVideoExplanations(kit);
       renderPinnedVideos(kit);
@@ -2482,45 +1182,33 @@
       renderSingleFlashcard(kit);
 
       document.getElementById('personalNotesEditor').value = kit.personalNotes || '';
-
       quizSubmitted = Boolean(kit.lastQuizSubmitted);
       userQuizSelections = kit.lastQuizSelections || {};
       renderQuizArea(kit);
-
       renderTodoSidebar(kit);
     }
 
-    /* ================= INLINE KEY CONCEPT VIDEO SPOTLIGHT ================= */
+    /* VIDEOS & Q&A */
     async function watchKeyConcept(ptIdx) {
-      if (!navigator.onLine) {
-        alert('🟠 You are currently offline. Connect to the internet to stream YouTube video explanations!');
-        return;
-      }
+      if (!navigator.onLine) return alert('🟠 You are offline. Connect to the internet to watch YouTube videos!');
       const kit = getActiveKit();
       if (!kit || !kit.keyPoints?.[ptIdx]) return;
 
-      const rawConcept = kit.keyPoints[ptIdx];
-      const topicShort = rawConcept.split(':')[0].slice(0, 75);
+      const topicShort = kit.keyPoints[ptIdx].split(':')[0].slice(0, 75);
       spotlightTopicName = topicShort;
-
       const box = document.getElementById('conceptSpotlightBox');
       box.style.display = 'block';
       box.innerHTML = `<div style="font-size:13px; font-weight:700; color:var(--green-deep);">🐸 Loading video explanation for "${escapeHtml(topicShort)}"...</div>`;
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       try {
-        const response = await fetch('/api/generate', {
+        const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'single_video',
-            topic: topicShort,
-            lessonTitle: kit.title || ''
-          })
+          body: JSON.stringify({ action: 'single_video', topic: topicShort, lessonTitle: kit.title || '' })
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Could not load video.');
-
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load video.');
         spotlightVideoIds = (data.videoIds || []).map(sanitizeVideoId).filter(Boolean);
         spotlightVideoIdx = 0;
         renderConceptSpotlight();
@@ -2533,107 +1221,60 @@
       const box = document.getElementById('conceptSpotlightBox');
       const vid = spotlightVideoIds[spotlightVideoIdx];
       const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(spotlightTopicName + ' explained')}`;
-
       if (!vid) {
-        box.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <span style="font-size:13px; font-weight:700; color:var(--green-deep);">🐸 Topic: ${escapeHtml(spotlightTopicName)}</span>
-            <a class="btn-soft" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
-          </div>
-        `;
+        box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:13px; font-weight:700;">🐸 Topic: ${escapeHtml(spotlightTopicName)}</span><a class="btn-soft" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>`;
         return;
       }
-
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
           <span style="font-size:13px; font-weight:800; color:var(--green-deep);">🐸 Concept Video: ${escapeHtml(spotlightTopicName)}</span>
-          <div style="display:flex; gap:8px; align-items:center;">
-            ${spotlightVideoIds.length > 1 ? `<button class="video-alt-btn" onclick="cycleSpotlightVideo()">↻ Next Video (${spotlightVideoIdx + 1}/${spotlightVideoIds.length})</button>` : ''}
+          <div style="display:flex; gap:8px;">
+            ${spotlightVideoIds.length > 1 ? `<button class="video-alt-btn" onclick="spotlightVideoIdx=(spotlightVideoIdx+1)%spotlightVideoIds.length;renderConceptSpotlight()">↻ Next Video (${spotlightVideoIdx + 1}/${spotlightVideoIds.length})</button>` : ''}
             <button class="video-alt-btn" onclick="document.getElementById('conceptSpotlightBox').style.display='none'">Close ×</button>
           </div>
         </div>
-        <div class="video-embed-wrap" style="max-width:620px; margin:0 auto;">
-          <iframe
-            src="https://www.youtube.com/embed/${vid}?rel=0"
-            title="${escapeHtml(spotlightTopicName)}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        </div>
-      `;
+        <div class="video-embed-wrap" style="max-width:600px; margin:0 auto;">
+          <iframe src="https://www.youtube.com/embed/${vid}?rel=0" title="${escapeHtml(spotlightTopicName)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>`;
     }
 
-    function cycleSpotlightVideo() {
-      if (spotlightVideoIds.length <= 1) return;
-      spotlightVideoIdx = (spotlightVideoIdx + 1) % spotlightVideoIds.length;
-      renderConceptSpotlight();
-    }
-
-    /* ================= EMBEDDED YOUTUBE VIDEO EXPLANATIONS BY TOPIC ================= */
     function renderVideoExplanations(kit) {
       const grid = document.getElementById('videoTopicGrid');
       const videos = kit.videos || [];
-
       if (videos.length === 0) {
         grid.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align:center; padding:18px; background:var(--green-soft); border-radius:14px; border:1px dashed #6ee7b7;">
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
-              ${navigator.onLine ? 'No topic video players loaded for this lesson yet.' : '🟠 Offline Mode: Connect to the internet to load embedded YouTube topic videos.'}
-            </p>
-            <button class="btn-primary" style="padding:9px 16px; font-size:12.5px;" onclick="generateLessonVideos()">Load Topic Videos 🐸</button>
-          </div>
-        `;
+          <div style="grid-column:1/-1; text-align:center; padding:16px; background:var(--green-soft); border-radius:14px; border:1px dashed #6ee7b7;">
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">${navigator.onLine ? 'No topic video players loaded for this lesson yet.' : '🟠 Offline Mode: Connect to the internet to load embedded YouTube topic videos.'}</p>
+            <button class="btn-primary" style="padding:8px 15px; font-size:12.5px;" onclick="generateLessonVideos()">Load Topic Videos 🐸</button>
+          </div>`;
         return;
       }
-
       grid.innerHTML = videos.map((v, idx) => {
         const validList = (v.videoIds || (v.videoId ? [v.videoId] : [])).map(sanitizeVideoId).filter(Boolean);
-        const currentPos = (v.activeIndex || 0) % (validList.length || 1);
-        const activeVid = validList[currentPos] || sanitizeVideoId(v.videoId);
-        const queryStr = v.searchQuery || `${kit.title || ''} ${v.topic || ''} explained`;
-        const ytFallbackUrl = activeVid
-          ? `https://www.youtube.com/watch?v=${activeVid}`
-          : `https://www.youtube.com/results?search_query=${encodeURIComponent(queryStr)}`;
-
-        const playerHtml = activeVid
-          ? `<div class="video-embed-wrap">
-               <iframe
-                 src="https://www.youtube.com/embed/${activeVid}?rel=0"
-                 title="${escapeHtml(v.title || v.topic || 'Topic Video')}"
-                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                 allowfullscreen
-               ></iframe>
-             </div>`
-          : `<a class="btn-soft" href="${ytFallbackUrl}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`;
-
-        const switchBtn = validList.length > 1
-          ? `<button class="video-alt-btn" onclick="switchTopicVideoVariant(${idx})">↻ Try Another Video (${currentPos + 1}/${validList.length})</button>`
-          : `<span></span>`;
-
+        const pos = (v.activeIndex || 0) % (validList.length || 1);
+        const activeVid = validList[pos] || sanitizeVideoId(v.videoId);
+        const ytFallback = activeVid ? `https://www.youtube.com/watch?v=${activeVid}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(v.searchQuery || v.topic || '')}`;
         return `
           <div class="video-topic-card">
             <div>
               <span class="video-topic-tag">🐸 ${escapeHtml(v.topic || 'Topic')}</span>
               <div class="video-card-title">${escapeHtml(v.title || 'Topic Explanation')}</div>
-              <div class="video-card-reason">${escapeHtml(v.reason || 'Visual explanation matching this lesson topic.')}</div>
+              <div class="video-card-reason">${escapeHtml(v.reason || '')}</div>
             </div>
-            ${playerHtml}
+            ${activeVid ? `<div class="video-embed-wrap"><iframe src="https://www.youtube.com/embed/${activeVid}?rel=0" title="${escapeHtml(v.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : `<a class="btn-soft" href="${ytFallback}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`}
             <div class="video-card-actions">
-              ${switchBtn}
-              <a class="video-ext-link" href="${ytFallbackUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+              ${validList.length > 1 ? `<button class="video-alt-btn" onclick="switchTopicVideoVariant(${idx})">↻ Try Another (${pos + 1}/${validList.length})</button>` : '<span></span>'}
+              <a class="video-ext-link" href="${ytFallback}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
     function switchTopicVideoVariant(topicIdx) {
       const kit = getActiveKit();
-      if (!kit || !kit.videos?.[topicIdx]) return;
-      const item = kit.videos[topicIdx];
-      const list = (item.videoIds || []).map(sanitizeVideoId).filter(Boolean);
+      const item = kit?.videos?.[topicIdx];
+      const list = (item?.videoIds || []).map(sanitizeVideoId).filter(Boolean);
       if (list.length <= 1) return;
-
       item.activeIndex = ((item.activeIndex || 0) + 1) % list.length;
       item.videoId = list[item.activeIndex];
       persistHistory();
@@ -2641,134 +1282,63 @@
     }
 
     async function generateLessonVideos() {
-      if (!navigator.onLine) {
-        alert('🟠 You are currently offline. Connect to the internet to fetch YouTube topic videos!');
-        return;
-      }
+      if (!navigator.onLine) return alert('🟠 You are offline. Connect to the internet to load YouTube videos!');
       const kit = getActiveKit();
       if (!kit) return;
-
       const btn = document.getElementById('refreshVideosBtn');
       const loader = document.getElementById('videoLoadingBanner');
-      btn.disabled = true;
-      loader.style.display = 'block';
-
+      btn.disabled = true; loader.style.display = 'block';
       try {
-        const contextText = `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`;
-        const response = await fetch('/api/generate', {
+        const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'videos',
-            lessonContext: contextText
-          })
+          body: JSON.stringify({ action: 'videos', lessonContext: `Title: ${kit.title}\nSummary: ${kit.summary}\nNotes:\n${kit.studyNotesContext || ''}` })
         });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Could not load topic videos.');
-
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load videos.');
         kit.videos = data.videos || [];
         persistHistory();
         renderVideoExplanations(kit);
-      } catch (err) {
-        alert(`Error: ${err.message}`);
-      } finally {
-        loader.style.display = 'none';
-        btn.disabled = false;
-      }
-    }
-
-    function extractYoutubeId(url) {
-      const clean = String(url || '').trim();
-      const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-        /[?&]v=([a-zA-Z0-9_-]{11})/
-      ];
-      for (const re of patterns) {
-        const match = clean.match(re);
-        if (match && match[1]) return match[1];
-      }
-      return null;
+      } catch (err) { alert(`Error: ${err.message}`); }
+      finally { loader.style.display = 'none'; btn.disabled = false; }
     }
 
     function pinYoutubeVideo() {
       const kit = getActiveKit();
       if (!kit) return;
-
       const input = document.getElementById('pinYoutubeInput');
-      const rawUrl = input.value.trim();
-      if (!rawUrl) return;
-
-      const videoId = extractYoutubeId(rawUrl);
-      if (!videoId) {
-        alert('Please paste a valid YouTube link (e.g., https://www.youtube.com/watch?v=... or https://youtu.be/...).');
-        return;
-      }
-
+      const match = input.value.trim().match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|[?&]v=)([a-zA-Z0-9_-]{11})/);
+      if (!match?.[1]) return alert('Please paste a valid YouTube link.');
       if (!kit.pinnedVideos) kit.pinnedVideos = [];
-      if (!kit.pinnedVideos.includes(videoId)) {
-        kit.pinnedVideos.unshift(videoId);
-        persistHistory();
-      }
+      if (!kit.pinnedVideos.includes(match[1])) { kit.pinnedVideos.unshift(match[1]); persistHistory(); }
       input.value = '';
       renderPinnedVideos(kit);
     }
 
-    function removePinnedVideo(videoId) {
-      const kit = getActiveKit();
-      if (!kit || !kit.pinnedVideos) return;
-      kit.pinnedVideos = kit.pinnedVideos.filter(id => id !== videoId);
-      persistHistory();
-      renderPinnedVideos(kit);
-    }
-
     function renderPinnedVideos(kit) {
-      const container = document.getElementById('pinnedVideosContainer');
       const pinned = (kit.pinnedVideos || []).map(sanitizeVideoId).filter(Boolean);
-      if (pinned.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
-
-      container.innerHTML = pinned.map((vid, idx) => `
+      document.getElementById('pinnedVideosContainer').innerHTML = pinned.map((vid, idx) => `
         <div class="pinned-video-item">
-          <iframe
-            class="pinned-video-frame"
-            src="https://www.youtube.com/embed/${vid}?rel=0"
-            title="Pinned Study Video ${idx + 1}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-          <div class="pinned-video-bar">
-            <span>🐸 Pinned Video #${idx + 1}</span>
-            <button class="delete-history-btn" title="Remove video" onclick="removePinnedVideo('${vid}')">Remove ×</button>
-          </div>
-        </div>
-      `).join('');
+          <iframe class="pinned-video-frame" src="https://www.youtube.com/embed/${vid}?rel=0" allowfullscreen></iframe>
+          <div class="pinned-video-bar"><span>🐸 Pinned #${idx + 1}</span><button class="delete-history-btn" onclick="const k=getActiveKit();k.pinnedVideos=k.pinnedVideos.filter(x=>x!=='${vid}');persistHistory();renderPinnedVideos(k)">Remove ×</button></div>
+        </div>`).join('');
     }
 
-    /* ================= LESSON Q&A TUTOR ================= */
     function renderQaMessages(kit) {
       const box = document.getElementById('qaMessages');
       const msgs = kit.qaHistory || [];
       if (msgs.length === 0) {
-        box.innerHTML = `<div class="qa-bubble qa-ai">🐸 Ribbit! Hi ${escapeHtml(userName || 'there')}! Ask me any question about <strong>${escapeHtml(kit.title)}</strong>—I can explain concepts simply, give examples, or help you review.</div>`;
+        box.innerHTML = `<div class="qa-bubble qa-ai">🐸 Ribbit! Hi ${escapeHtml(userName || 'there')}! Ask me any question about <strong>${escapeHtml(kit.title)}</strong>.</div>`;
         return;
       }
-      box.innerHTML = msgs.map(m => `
-        <div class="qa-bubble ${m.role === 'user' ? 'qa-user' : 'qa-ai'}">${escapeHtml(m.text)}</div>
-      `).join('');
+      box.innerHTML = msgs.map(m => `<div class="qa-bubble ${m.role === 'user' ? 'qa-user' : 'qa-ai'}">${escapeHtml(m.text)}</div>`).join('');
       box.scrollTop = box.scrollHeight;
     }
 
     async function askLessonQuestion() {
-      if (!navigator.onLine) {
-        alert('🟠 You are currently offline. Connect to the internet to ask Study Buddy AI follow-up questions!');
-        return;
-      }
+      if (!navigator.onLine) return alert('🟠 You are offline. Connect to the internet to chat with Study Buddy AI!');
       const kit = getActiveKit();
       if (!kit) return;
-
       const input = document.getElementById('qaInput');
       const btn = document.getElementById('qaSendBtn');
       const question = input.value.trim();
@@ -2779,74 +1349,443 @@
       input.value = '';
       renderQaMessages(kit);
       persistHistory();
-
-      btn.disabled = true;
-      btn.textContent = '...';
+      btn.disabled = true; btn.textContent = '...';
 
       try {
-        const contextText = `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`;
-        const response = await fetch('/api/generate', {
+        const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'ask',
-            lessonContext: contextText,
+            lessonContext: `Title: ${kit.title}\nSummary: ${kit.summary}\nNotes:\n${kit.studyNotesContext || ''}`,
             question,
             chatHistory: kit.qaHistory.slice(0, -1)
           })
         });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Could not get an answer.');
-
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not get an answer.');
         kit.qaHistory.push({ role: 'ai', text: data.answer });
         persistHistory();
         renderQaMessages(kit);
       } catch (err) {
         kit.qaHistory.push({ role: 'ai', text: `Error: ${err.message}` });
         renderQaMessages(kit);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Ask';
-      }
+      } finally { btn.disabled = false; btn.textContent = 'Ask'; }
     }
 
-    /* ================= 1-BY-1 3D FLASHCARDS + DIFFICULTY ================= */
+    /* FLASHCARDS, NOTES & QUIZ */
     function updateDiffPillsUI(selector, dataAttr, activeValue) {
-      document.querySelectorAll(selector).forEach(btn => {
-        btn.classList.toggle('active-diff', btn.dataset[dataAttr] === activeValue);
-      });
+      document.querySelectorAll(selector).forEach(btn => btn.classList.toggle('active-diff', btn.dataset[dataAttr] === activeValue));
     }
 
     async function selectFlashcardDifficulty(diff) {
       const kit = getActiveKit();
       if (!kit) return;
-
       currentFlashcardDiff = diff;
       kit.activeFlashcardDiff = diff;
       updateDiffPillsUI('.diff-pill[data-diff]', 'diff', diff);
       document.getElementById('flashcardDiffBadge').textContent = `${diff} Difficulty`;
-
       if (!kit.flashcardsByDiff) kit.flashcardsByDiff = {};
 
-      if (kit.flashcardsByDiff[diff] && kit.flashcardsByDiff[diff].length > 0) {
-        currentCardIndex = 0;
-        currentCardFlipped = false;
+      if (kit.flashcardsByDiff[diff]?.length > 0) {
+        currentCardIndex = 0; currentCardFlipped = false;
         persistHistory();
-        renderSingleFlashcard(kit);
-        return;
+        return renderSingleFlashcard(kit);
       }
-
-      if (!navigator.onLine) {
-        alert('🟠 You are currently offline. Saved Medium flashcards work offline, or connect to generate new difficulty decks!');
-        return;
-      }
+      if (!navigator.onLine) return alert('🟠 Offline Mode: Saved Medium flashcards work offline, or connect to generate new difficulty decks!');
 
       const loader = document.getElementById('flashcardLoading');
       const errBox = document.getElementById('flashcardError');
-      loader.style.display = 'block';
-      errBox.style.display = 'none';
+      loader.style.display = 'block'; errBox.style.display = 'none';
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'flashcards',
+            difficulty: diff,
+            lessonContext: `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to generate flashcards.');
+        kit.flashcardsByDiff[diff] = data.flashcards || [];
+        currentCardIndex = 0; currentCardFlipped = false;
+        persistHistory();
+        renderSingleFlashcard(kit);
+      } catch (err) { errBox.textContent = `Error: ${err.message}`; errBox.style.display = 'block'; }
+      finally { loader.style.display = 'none'; }
+    }
+
+    function renderSingleFlashcard(kit) {
+      const container = document.getElementById('flashcardStageContainer');
+      const deck = kit.flashcardsByDiff?.[currentFlashcardDiff] || kit.flashcards || [];
+      if (deck.length === 0) {
+        container.innerHTML = `<div class="empty-state"><span>🐸</span><div>No flashcards available for this difficulty.</div></div>`;
+        return;
+      }
+      if (currentCardIndex >= deck.length) currentCardIndex = 0;
+      const card = deck[currentCardIndex];
+      container.innerHTML = `
+        <div class="flip-stage-wrap">
+          <div class="flip-scene">
+            <div class="flip-card-inner ${currentCardFlipped ? 'is-flipped' : ''}" id="singleFlipCard" onclick="currentCardFlipped=!currentCardFlipped;this.classList.toggle('is-flipped',currentCardFlipped)">
+              <div class="flip-face flip-face-front">
+                <div class="flip-card-top"><span class="pill-badge" style="margin:0;">🐸 ${escapeHtml(currentFlashcardDiff)} • Question</span><span style="color:var(--green-main);">↻ Tap to flip</span></div>
+                <div class="flip-card-body">${escapeHtml(card.question)}</div>
+                <div class="flip-card-bottom"><span>Card ${currentCardIndex + 1} of ${deck.length}</span><span>Front</span></div>
+              </div>
+              <div class="flip-face flip-face-back">
+                <div class="flip-card-top"><span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;">🐸 Answer</span><span>↻ Tap to flip back</span></div>
+                <div class="flip-card-body">${escapeHtml(card.answer)}</div>
+                <div class="flip-card-bottom"><span>Card ${currentCardIndex + 1} of ${deck.length}</span><span>Back</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="flashcard-controls">
+            <button class="btn-soft" onclick="if(currentCardIndex>0){currentCardIndex--;currentCardFlipped=false;renderSingleFlashcard(getActiveKit())}" ${currentCardIndex === 0 ? 'disabled' : ''}>← Previous</button>
+            <span class="card-counter-label">${currentCardIndex + 1} / ${deck.length}</span>
+            <button class="btn-soft" onclick="currentCardFlipped=!currentCardFlipped;document.getElementById('singleFlipCard')?.classList.toggle('is-flipped',currentCardFlipped)">↻ Flip</button>
+            <button class="btn-primary" onclick="nextFlashcard(${deck.length})">${currentCardIndex === deck.length - 1 ? 'Finish Deck 🐸' : 'Next →'}</button>
+          </div>
+        </div>`;
+    }
+
+    function nextFlashcard(total) {
+      const kit = getActiveKit();
+      if (!kit) return;
+      if (currentCardIndex < total - 1) { currentCardIndex++; currentCardFlipped = false; renderSingleFlashcard(kit); }
+      else {
+        autoCheckObjectiveByKeyword('flashcard');
+        alert('🐸 Ribbit! Awesome job! You reviewed all flashcards in this deck!');
+        currentCardIndex = 0; currentCardFlipped = false; renderSingleFlashcard(kit);
+      }
+    }
+
+    function savePersonalNotes() {
+      const kit = getActiveKit();
+      if (!kit) return;
+      kit.personalNotes = document.getElementById('personalNotesEditor').value;
+      persistHistory();
+      const badge = document.getElementById('notesSavedStatus');
+      badge.textContent = 'Saving...';
+      clearTimeout(window._noteSaveTimer);
+      window._noteSaveTimer = setTimeout(() => { badge.textContent = '🐸 Saved'; }, 350);
+    }
+
+    function selectQuizDifficulty(diff) {
+      currentQuizDiff = diff;
+      updateDiffPillsUI('.quiz-diff-pill', 'qdiff', diff);
+    }
+
+    async function generateCustomQuiz() {
+      if (!navigator.onLine) return alert('🟠 You are offline. Connect to the internet to generate a new AI quiz!');
+      const kit = getActiveKit();
+      if (!kit) return alert('Please upload a lesson or scan handwritten notes first!');
+      const countVal = Math.min(20, Math.max(1, parseInt(document.getElementById('quizCountInput').value, 10) || 5));
+      document.getElementById('quizCountInput').value = countVal;
+
+      const btn = document.getElementById('generateQuizBtn');
+      const loader = document.getElementById('quizLoading');
+      const errBox = document.getElementById('quizError');
+      btn.disabled = true; loader.style.display = 'block'; errBox.style.display = 'none';
 
       try {
-        const contextText = `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`;
-        const response = await fetch
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'quiz',
+            difficulty: currentQuizDiff,
+            questionCount: countVal,
+            lessonContext: `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to generate quiz.');
+        kit.lastQuiz = data.quiz || [];
+        kit.lastQuizDiff = currentQuizDiff;
+        kit.lastQuizSubmitted = false;
+        kit.lastQuizSelections = {};
+        quizSubmitted = false; userQuizSelections = {};
+        persistHistory();
+        renderQuizArea(kit);
+      } catch (err) { errBox.textContent = `Error: ${err.message}`; errBox.style.display = 'block'; }
+      finally { loader.style.display = 'none'; btn.disabled = false; }
+    }
+
+    function renderQuizArea(kit) {
+      const area = document.getElementById('quizArea');
+      const questions = kit.lastQuiz || [];
+      if (questions.length === 0) {
+        area.innerHTML = `<div class="empty-state"><span>🐸</span><div>Choose how many questions you want and your difficulty above, then click <strong>Generate Quiz</strong>!</div></div>`;
+        return;
+      }
+
+      let scoreHtml = '';
+      if (quizSubmitted) {
+        let correctCount = 0;
+        questions.forEach((q, idx) => { if (userQuizSelections[idx] === q.answerIndex) correctCount++; });
+        const pct = Math.round((correctCount / questions.length) * 100);
+        scoreHtml = `<div class="quiz-score-banner"><div><div style="font-size:12px;opacity:0.85;">🐸 Quiz Completed (${escapeHtml(kit.lastQuizDiff || currentQuizDiff)})</div><div style="font-size:20px;font-weight:800;">Score: ${correctCount} / ${questions.length} (${pct}%)</div></div><button class="btn-soft" onclick="const k=getActiveKit();quizSubmitted=false;userQuizSelections={};k.lastQuizSubmitted=false;k.lastQuizSelections={};persistHistory();renderQuizArea(k)">Retake Quiz</button></div>`;
+      }
+
+      const itemsHtml = questions.map((item, qIdx) => {
+        const chosen = userQuizSelections[qIdx];
+        const optionsHtml = (item.options || []).map((opt, oIdx) => {
+          let cls = 'quiz-opt', tag = '';
+          if (!quizSubmitted && chosen === oIdx) cls += ' selected-opt';
+          else if (quizSubmitted) {
+            if (oIdx === item.answerIndex) { cls += ' correct-opt'; tag = '<span>✓ Correct</span>'; }
+            else if (chosen === oIdx) { cls += ' wrong-opt'; tag = '<span>✗ Your Choice</span>'; }
+          }
+          return `<button class="${cls}" ${quizSubmitted ? 'disabled' : ''} onclick="chooseQuizOption(${qIdx}, ${oIdx})"><span>${escapeHtml(opt)}</span>${tag}</button>`;
+        }).join('');
+
+        const whyHtml = quizSubmitted ? `<div><button class="why-dropdown-btn" onclick="const b=document.getElementById('whyBox-${qIdx}');const o=b.classList.toggle('open');this.innerHTML=o?'<span>▲</span> Hide explanation':'<span>▼</span> Why is this the answer?'"><span>▼</span> Why is this the answer?</button><div class="why-explanation-box" id="whyBox-${qIdx}"><strong>Explanation:</strong> ${escapeHtml(item.explanation || '')}</div></div>` : '';
+        return `<div class="quiz-item"><div class="quiz-q">${qIdx + 1}. ${escapeHtml(item.question)}</div><div class="quiz-options">${optionsHtml}</div>${whyHtml}</div>`;
+      }).join('');
+
+      area.innerHTML = scoreHtml + itemsHtml + (!quizSubmitted ? `<button class="btn-primary" style="width:100%; margin-top:14px;" onclick="submitQuiz()">Submit Quiz & See Answers</button>` : '');
+    }
+
+    function chooseQuizOption(qIdx, oIdx) {
+      if (quizSubmitted) return;
+      const kit = getActiveKit();
+      if (!kit) return;
+      userQuizSelections[qIdx] = oIdx;
+      kit.lastQuizSelections = userQuizSelections;
+      persistHistory();
+      renderQuizArea(kit);
+    }
+
+    function submitQuiz() {
+      const kit = getActiveKit();
+      if (!kit?.lastQuiz) return;
+      const unanswered = kit.lastQuiz.length - Object.keys(userQuizSelections).length;
+      if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+      quizSubmitted = true; kit.lastQuizSubmitted = true;
+      persistHistory();
+      renderQuizArea(kit);
+      autoCheckObjectiveByKeyword('quiz');
+    }
+
+    /* RIGHT SIDEBAR OBJECTIVES */
+    function renderTodoSidebar(kit) {
+      const container = document.getElementById('todoListContainer');
+      const badge = document.getElementById('todoCountBadge');
+      const fill = document.getElementById('todoProgressFill');
+      const banner = document.getElementById('todoCompleteBanner');
+      const ring = document.getElementById('progressRing');
+      const caption = document.getElementById('objectiveRingCaption');
+
+      if (!kit) {
+        container.innerHTML = `<div class="saved-sub">Upload a lesson to see your study objectives.</div>`;
+        badge.textContent = '0/0'; fill.style.width = '0%'; banner.style.display = 'none'; ring.style.strokeDashoffset = 251;
+        caption.textContent = '0% of lesson objectives done';
+        return;
+      }
+
+      const todos = kit.todos || [];
+      const done = todos.filter(t => t.done).length;
+      const pct = todos.length > 0 ? Math.round((done / todos.length) * 100) : 0;
+      badge.textContent = `${done}/${todos.length}`;
+      fill.style.width = `${pct}%`;
+      caption.textContent = `${pct}% of lesson objectives done`;
+      ring.style.strokeDashoffset = 251 - (pct / 100) * 251;
+      banner.style.display = (todos.length > 0 && done === todos.length) ? 'block' : 'none';
+
+      container.innerHTML = todos.length === 0
+        ? `<div class="saved-sub">No objectives yet. Add one below!</div>`
+        : todos.map((item, idx) => `
+          <div class="todo-item ${item.done ? 'done' : ''}">
+            <label class="todo-left"><input type="checkbox" class="todo-checkbox" ${item.done ? 'checked' : ''} onchange="toggleObjective(${idx})" /><span class="todo-text">${escapeHtml(item.text)}</span></label>
+            <button class="todo-del" onclick="deleteObjective(${idx})">×</button>
+          </div>`).join('');
+    }
+
+    function toggleObjective(idx) {
+      const kit = getActiveKit();
+      if (!kit?.todos?.[idx]) return;
+      kit.todos[idx].done = !kit.todos[idx].done;
+      persistHistory(); renderTodoSidebar(kit); renderSavedSidebar();
+    }
+
+    function addCustomObjective() {
+      const kit = getActiveKit();
+      if (!kit) return alert('Select or upload a lesson first!');
+      const input = document.getElementById('newTodoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!kit.todos) kit.todos = [];
+      kit.todos.push({ text, done: false });
+      input.value = '';
+      persistHistory(); renderTodoSidebar(kit); renderSavedSidebar();
+    }
+
+    function deleteObjective(idx) {
+      const kit = getActiveKit();
+      if (!kit?.todos) return;
+      kit.todos.splice(idx, 1);
+      persistHistory(); renderTodoSidebar(kit); renderSavedSidebar();
+    }
+
+    function completeAllObjectives() {
+      const kit = getActiveKit();
+      if (!kit?.todos) return;
+      kit.todos.forEach(t => { t.done = true; });
+      persistHistory(); renderTodoSidebar(kit); renderSavedSidebar();
+    }
+
+    function autoCheckObjectiveByKeyword(keyword) {
+      const kit = getActiveKit();
+      if (!kit?.todos) return;
+      let changed = false;
+      kit.todos.forEach(t => { if (!t.done && t.text.toLowerCase().includes(keyword)) { t.done = true; changed = true; } });
+      if (changed) { persistHistory(); renderTodoSidebar(kit); renderSavedSidebar(); }
+    }
+
+    /* FILE UPLOAD PARSER */
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function extractPptxText(arrayBuffer) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const slidePaths = Object.keys(zip.files)
+        .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort((a, b) => parseInt(a.match(/slide(\d+)\.xml/i)[1], 10) - parseInt(b.match(/slide(\d+)\.xml/i)[1], 10));
+      const slidesOutput = [];
+      for (let i = 0; i < slidePaths.length; i++) {
+        const xmlDoc = new DOMParser().parseFromString(await zip.files[slidePaths[i]].async('string'), 'text/xml');
+        const parts = Array.from(xmlDoc.getElementsByTagNameNS('*', 't')).map(n => n.textContent).filter(Boolean);
+        if (parts.length > 0) slidesOutput.push(`--- Slide ${i + 1} ---\n${parts.join(' ')}`);
+      }
+      return slidesOutput.join('\n\n');
+    }
+
+    async function prepareUploadPayload(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const nativeMimeTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+      if (nativeMimeTypes.includes(file.type) || ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        if (file.size > 4 * 1024 * 1024) throw new Error('PDF or image files must be under 4 MB.');
+        const mime = file.type || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
+        return { mimeType: mime, data: await fileToBase64(file), extractedText: '', fileName: file.name };
+      }
+      if (ext === 'docx') {
+        const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        if (!result.value.trim()) throw new Error('Could not find readable text inside that .docx file.');
+        return { mimeType: null, data: null, extractedText: result.value, fileName: file.name };
+      }
+      if (ext === 'pptx') {
+        const text = await extractPptxText(await file.arrayBuffer());
+        if (!text.trim()) throw new Error('No text found in the slides.');
+        return { mimeType: null, data: null, extractedText: text, fileName: file.name };
+      }
+      if (['xlsx', 'xls', 'ods'].includes(ext)) {
+        const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        const sheetsText = workbook.SheetNames.map(n => `--- Sheet: ${n} ---\n${XLSX.utils.sheet_to_csv(workbook.Sheets[n])}`).join('\n\n');
+        if (!sheetsText.trim()) throw new Error('That spreadsheet appears to be empty.');
+        return { mimeType: null, data: null, extractedText: sheetsText, fileName: file.name };
+      }
+      const rawText = await file.text();
+      if (rawText.includes('\u0000')) throw new Error(`Unsupported binary file (.${ext}).`);
+      if (!rawText.trim()) throw new Error('The uploaded file is empty.');
+      return { mimeType: null, data: null, extractedText: rawText, fileName: file.name };
+    }
+
+    async function generateStudyKit() {
+      const file = document.getElementById('fileInput').files[0];
+      const notes = document.getElementById('notesInput').value.trim();
+      const btn = document.getElementById('generateBtn');
+      const status = document.getElementById('uploadStatusBanner');
+      const errorBox = document.getElementById('uploadErrorBanner');
+
+      if (!file && !notes) return alert('Please upload a file or paste some notes first!');
+
+      btn.disabled = true; status.style.display = 'block'; errorBox.style.display = 'none';
+
+      try {
+        const filePayload = file ? await prepareUploadPayload(file) : { mimeType: null, data: null, extractedText: '', fileName: '' };
+
+        if (!navigator.onLine) {
+          const offlineText = filePayload.extractedText || notes;
+          if (!offlineText) throw new Error('PDFs and photos require internet to scan. Offline mode supports pasted notes, .docx, .pptx, and Handwritten Notes!');
+          const offlineKit = buildOfflineReviewerFromText(offlineText, file ? file.name : 'Offline Notes');
+          historyList.unshift(offlineKit);
+          historyList = historyList.slice(0, 20);
+          activeKitId = offlineKit.id;
+          persistHistory();
+          renderSavedSidebar();
+          loadLessonIntoViews(offlineKit);
+          switchTab('reviewer');
+          return;
+        }
+
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'generate',
+            mimeType: filePayload.mimeType,
+            data: filePayload.data,
+            extractedText: filePayload.extractedText,
+            fileName: filePayload.fileName,
+            notes
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Something went wrong while generating the reviewer.');
+
+        const rawObjectives = (data.objectives && data.objectives.length > 0)
+          ? data.objectives
+          : ['Read and study the Reviewer overview', 'Flip through the Flashcard deck', 'Complete a Practice Quiz'];
+
+        const newEntry = {
+          id: 'kit_' + Date.now(),
+          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          title: data.title || (file ? file.name : 'Study Lesson'),
+          summary: data.summary || '',
+          keyPoints: data.keyPoints || [],
+          studyNotesContext: data.studyNotesContext || filePayload.extractedText || notes || '',
+          videos: data.videos || [],
+          pinnedVideos: [],
+          activeFlashcardDiff: 'Medium',
+          flashcardsByDiff: { Medium: data.flashcards || [] },
+          personalNotes: notes || '',
+          qaHistory: [],
+          lastQuiz: [],
+          todos: rawObjectives.map(text => ({ text, done: false }))
+        };
+
+        historyList.unshift(newEntry);
+        historyList = historyList.slice(0, 20);
+        activeKitId = newEntry.id;
+        persistHistory();
+
+        document.getElementById('fileInput').value = '';
+        document.getElementById('notesInput').value = '';
+        updateFileName();
+        renderSavedSidebar();
+        loadLessonIntoViews(newEntry);
+        switchTab('reviewer');
+      } catch (err) {
+        errorBox.textContent = `Error: ${err.message}`;
+        errorBox.style.display = 'block';
+      } finally {
+        status.style.display = 'none';
+        btn.disabled = false;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
