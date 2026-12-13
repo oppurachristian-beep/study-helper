@@ -2191,13 +2191,18 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const pagesOutput = [];
+      let totalChars = 0;
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
         const text = content.items.map(item => item.str).join(' ').trim();
-        if (text) pagesOutput.push(`--- Page ${i} ---\n${text}`);
+        if (text) {
+          pagesOutput.push(`--- Page ${i} ---\n${text}`);
+          totalChars += text.length;
+          if (totalChars >= 28000) break;
+        }
       }
-      return pagesOutput.join('\n\n');
+      return pagesOutput.join('\n\n').slice(0, 28000);
     }
 
     function compressImageToBase64(file, maxDim = 1600, quality = 0.82) {
