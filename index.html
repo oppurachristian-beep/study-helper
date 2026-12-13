@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
   <title>MindMetrics — AI Study Dashboard</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --green-deep: #047857;
@@ -118,7 +121,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       padding-left: 6px;
     }
 
@@ -147,7 +150,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       color: #94a3b8;
-      margin: 18px 0 8px 10px;
+      margin: 14px 0 8px 10px;
       text-transform: uppercase;
     }
 
@@ -155,14 +158,14 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 12px;
       color: #475569;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       border: 1px solid transparent;
       background: transparent;
       width: 100%;
@@ -185,7 +188,7 @@
     }
 
     .saved-list {
-      max-height: 220px;
+      max-height: 200px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -251,6 +254,13 @@
       flex-wrap: wrap;
     }
 
+    .header-pills-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .active-lesson-pill {
       display: inline-flex;
       align-items: center;
@@ -263,6 +273,24 @@
       font-weight: 700;
       color: var(--green-deep);
       box-shadow: var(--shadow-sm);
+    }
+
+    .net-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #a7f3d0;
+      background: var(--green-soft);
+      color: var(--green-deep);
+    }
+    .net-status-pill.is-offline {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
     }
 
     /* Tab Views */
@@ -379,6 +407,114 @@
     .btn-soft:hover {
       transform: translateY(-1px);
       box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.32);
+    }
+    .btn-soft:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* ================= HANDWRITTEN NOTES SKETCHPAD ================= */
+    .hw-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      padding: 11px 14px;
+      border-radius: 15px;
+      margin-bottom: 12px;
+    }
+
+    .hw-tool-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .color-dot-btn.active-tool {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px var(--green-main);
+    }
+
+    .hw-chip-btn {
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 1px solid #a7f3d0;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .hw-chip-btn:hover { background: #d1fae5; color: var(--green-deep); }
+    .hw-chip-btn.active-tool {
+      background: var(--green-main);
+      color: #ffffff;
+      border-color: var(--green-deep);
+    }
+
+    .hw-canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid #a7f3d0;
+      overflow: hidden;
+      background-color: #ffffff;
+      box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.05);
+      margin-bottom: 12px;
+    }
+
+    .hw-canvas-shell.lined-paper {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff 35px,
+        #e2f3eb 36px
+      );
+    }
+
+    #handwritingCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 500;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hw-page-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .hw-action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hw-ocr-preview {
+      display: none;
+      margin-top: 16px;
+      background: var(--bg-canvas);
+      border: 1px solid #a7f3d0;
+      border-radius: 15px;
+      padding: 15px;
     }
 
     /* Upload Grid */
@@ -1234,7 +1370,7 @@
         </svg>
       </div>
       <h2>Welcome to MindMetrics</h2>
-      <p>Before we hop into your study dashboard, what nickname should we call you? Your reviewers, notes, and objectives stay saved automatically.</p>
+      <p>Before we hop into your study dashboard, what nickname should we call you? Your reviewers, handwritten notes, and objectives stay saved offline automatically.</p>
       <input
         type="text"
         id="nicknameInput"
@@ -1272,6 +1408,7 @@
         <div class="nav-section-title">Study Tabs</div>
         <div class="nav-links">
           <button class="nav-item" data-tab="reviewer" onclick="switchTab('reviewer')">📝 Reviewer</button>
+          <button class="nav-item" data-tab="handwriting" onclick="switchTab('handwriting')">✍️ Handwritten Notes</button>
           <button class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">🗂️ Flashcards</button>
           <button class="nav-item" data-tab="notes" onclick="switchTab('notes')">📒 My Notes</button>
           <button class="nav-item" data-tab="quiz" onclick="switchTab('quiz')">✅ Practice Quiz</button>
@@ -1291,11 +1428,14 @@
     <!-- CENTER TABBED WORKSPACE -->
     <main class="main-center">
       <div class="lesson-header-bar">
-        <div class="active-lesson-pill" id="activeLessonBadge">🐸 Current Lesson: None selected</div>
+        <div class="header-pills-group">
+          <div class="active-lesson-pill" id="activeLessonBadge">🐸 Current Lesson: None selected</div>
+          <div class="net-status-pill" id="networkStatusPill">🟢 Online</div>
+        </div>
         <button class="btn-soft" onclick="switchTab('upload')">+ Upload New File</button>
       </div>
 
-      <!-- TAB 1: REVIEWER + VIDEO EXPLANATIONS + LESSON Q&A (DEFAULT VIEW) -->
+      <!-- TAB 1: REVIEWER + VIDEO EXPLANATIONS + LESSON Q&A -->
       <section class="tab-view" id="tab-reviewer">
         <div id="reviewerEmptyState" class="empty-state" style="display:none;">
           <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
@@ -1311,7 +1451,7 @@
             <ellipse cx="48" cy="35" rx="3.5" ry="2.2" fill="#fda4af"/>
             <path d="M26 36C28 39 36 39 38 36" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
-          <div>No lesson selected yet. Click <strong>+ Upload New File</strong> to upload a PDF, Word doc, PowerPoint, or photo of your notes!</div>
+          <div>No lesson selected yet. Click <strong>+ Upload New File</strong> or write in <strong>✍️ Handwritten Notes</strong> to create a reviewer!</div>
         </div>
 
         <div id="reviewerContentWrap">
@@ -1326,7 +1466,6 @@
             <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Key Concepts & Takeaways</h3>
             <div class="keypoints-list" id="keypointsList"></div>
 
-            <!-- Inline Video Player when clicking Watch on a Key Concept -->
             <div class="concept-spotlight-box" id="conceptSpotlightBox"></div>
           </div>
 
@@ -1384,7 +1523,87 @@
         </div>
       </section>
 
-      <!-- TAB 2: FLASHCARDS (1 AT A TIME, 3D FLIP, DIFFICULTY SELECTOR) -->
+      <!-- TAB 2: HANDWRITTEN NOTES PAD & SCANNER (WORKS ONLINE & OFFLINE) -->
+      <section class="tab-view" id="tab-handwriting">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">✍️ Handwritten Notes Pad</h2>
+            <span class="pill-badge">🐸 Works Online & Offline</span>
+          </div>
+
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+            Write your notes using a stylus, finger, or mouse. Your pages save automatically offline, and clicking <strong>Scan & Create Reviewer</strong> turns your handwriting into a full study reviewer.
+          </p>
+
+          <!-- Drawing Toolbar -->
+          <div class="hw-toolbar">
+            <div class="hw-tool-group">
+              <button class="color-dot-btn active-tool" style="background:#0f172a;" title="Black Ink" onclick="setPenColor('#0f172a', this)"></button>
+              <button class="color-dot-btn" style="background:#047857;" title="Emerald Ink" onclick="setPenColor('#047857', this)"></button>
+              <button class="color-dot-btn" style="background:#1d4ed8;" title="Blue Ink" onclick="setPenColor('#1d4ed8', this)"></button>
+              <button class="color-dot-btn" style="background:#dc2626;" title="Red Ink" onclick="setPenColor('#dc2626', this)"></button>
+              <button class="hw-chip-btn" id="eraserToolBtn" onclick="toggleEraser()">🧹 Eraser</button>
+            </div>
+
+            <div class="hw-tool-group">
+              <button class="hw-chip-btn size-btn" data-size="2.5" onclick="setPenSize(2.5, this)">Fine</button>
+              <button class="hw-chip-btn size-btn active-tool" data-size="4.5" onclick="setPenSize(4.5, this)">Medium</button>
+              <button class="hw-chip-btn size-btn" data-size="7.5" onclick="setPenSize(7.5, this)">Thick</button>
+            </div>
+
+            <div class="hw-tool-group">
+              <button class="hw-chip-btn" id="paperStyleBtn" onclick="togglePaperStyle()">📏 Lined: On</button>
+              <button class="hw-chip-btn" onclick="undoHandwritingStroke()">↶ Undo</button>
+              <button class="hw-chip-btn" onclick="clearCurrentHandwritingPage()">🗑️ Clear Page</button>
+            </div>
+          </div>
+
+          <!-- Canvas Notebook Surface -->
+          <div class="hw-canvas-shell lined-paper" id="hwCanvasShell">
+            <canvas id="handwritingCanvas" width="900" height="500"></canvas>
+          </div>
+
+          <!-- Multi-Page Controls -->
+          <div class="hw-page-bar">
+            <div class="hw-tool-group">
+              <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="prevHwPageBtn" onclick="changeHandwritingPage(-1)">← Prev Page</button>
+              <span class="card-counter-label" id="hwPageIndicator">Page 1 of 1</span>
+              <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="nextHwPageBtn" onclick="changeHandwritingPage(1)">Next Page →</button>
+            </div>
+
+            <div class="hw-tool-group">
+              <button class="btn-soft" style="padding:7px 13px; font-size:12px;" onclick="addHandwritingPage()">+ Add Page</button>
+              <button class="hw-chip-btn" id="delHwPageBtn" onclick="deleteCurrentHandwritingPage()" style="display:none;">Delete Page</button>
+            </div>
+          </div>
+
+          <div id="hwStatusBanner" class="status-banner">🐸 Scanning your handwritten notes...</div>
+          <div id="hwErrorBanner" class="error-banner"></div>
+
+          <!-- Scan & Reviewer Action Buttons -->
+          <div class="hw-action-row">
+            <button class="btn-primary" style="flex:2; min-width:220px;" id="scanHwBtn" onclick="scanHandwritingToReviewer()">
+              ✨ Scan Handwriting & Create Reviewer
+            </button>
+            <button class="btn-soft" style="flex:1; min-width:180px;" id="previewOcrBtn" onclick="previewHandwritingText()">
+              🔍 Preview Scanned Text
+            </button>
+          </div>
+
+          <!-- Editable Scanned Text Preview Box -->
+          <div class="hw-ocr-preview" id="hwOcrPreviewBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:13px; color:var(--green-deep);">Scanned Text (Edit if needed before generating):</strong>
+              <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="createReviewerFromEditedHwText()">
+                Create Reviewer from Text →
+              </button>
+            </div>
+            <textarea id="hwScannedTextarea" class="notes-area" style="min-height:110px;"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FLASHCARDS (1 AT A TIME, 3D FLIP, DIFFICULTY SELECTOR) -->
       <section class="tab-view" id="tab-flashcards">
         <div class="panel-card">
           <div class="panel-header">
@@ -1407,7 +1626,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: SEPARATE NOTES TAB -->
+      <!-- TAB 4: SEPARATE NOTES TAB -->
       <section class="tab-view" id="tab-notes">
         <div class="panel-card">
           <div class="panel-header">
@@ -1415,7 +1634,7 @@
             <span class="pill-badge" id="notesSavedStatus">🐸 Auto-Saved</span>
           </div>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            Write your own summaries, formulas, or reminders for this lesson. Everything saves automatically to your browser history.
+            Write your own summaries, formulas, or reminders for this lesson. Everything saves automatically offline to your browser history.
           </p>
           <textarea
             id="personalNotesEditor"
@@ -1427,7 +1646,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: SEPARATE PRACTICE QUIZ TAB -->
+      <!-- TAB 5: SEPARATE PRACTICE QUIZ TAB -->
       <section class="tab-view" id="tab-quiz">
         <div class="panel-card">
           <div class="panel-header">
@@ -1460,7 +1679,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: UPLOAD NEW FILE / LESSON -->
+      <!-- TAB 6: UPLOAD NEW FILE / LESSON -->
       <section class="tab-view" id="tab-upload">
         <section class="hero-banner">
           <div class="hero-tag">MindMetrics Study Buddy</div>
@@ -1592,7 +1811,8 @@
     const STORAGE_KEYS = {
       nickname: 'mindmetrics_nickname',
       history: 'mindmetrics_history_v2',
-      activeId: 'mindmetrics_active_id_v2'
+      activeId: 'mindmetrics_active_id_v2',
+      hwPages: 'mindmetrics_handwriting_pages_v1'
     };
 
     let historyList = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
@@ -1608,6 +1828,38 @@
     let spotlightVideoIds = [];
     let spotlightVideoIdx = 0;
     let spotlightTopicName = '';
+
+    // Handwriting Sketchpad State
+    let hwPages = JSON.parse(localStorage.getItem(STORAGE_KEYS.hwPages) || '[{"dataUrl":null}]');
+    if (!Array.isArray(hwPages) || hwPages.length === 0) hwPages = [{ dataUrl: null }];
+    let currentHwPageIdx = 0;
+    let hwUndoStacks = hwPages.map(() => []);
+    let isDrawing = false;
+    let penColor = '#0f172a';
+    let penSize = 4.5;
+    let isEraser = false;
+    let isLinedPaper = true;
+
+    // Register Offline Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    function updateNetworkBadge() {
+      const pill = document.getElementById('networkStatusPill');
+      if (!pill) return;
+      if (navigator.onLine) {
+        pill.textContent = '🟢 Online';
+        pill.classList.remove('is-offline');
+      } else {
+        pill.textContent = '🟠 Offline Mode';
+        pill.classList.add('is-offline');
+      }
+    }
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1627,12 +1879,19 @@
     }
 
     function persistHistory() {
-      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
-      if (activeKitId) localStorage.setItem(STORAGE_KEYS.activeId, activeKitId);
-      else localStorage.removeItem(STORAGE_KEYS.activeId);
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
+        if (activeKitId) localStorage.setItem(STORAGE_KEYS.activeId, activeKitId);
+        else localStorage.removeItem(STORAGE_KEYS.activeId);
+      } catch (e) {
+        console.warn('Storage limit reached:', e);
+      }
     }
 
     function init() {
+      updateNetworkBadge();
+      initHandwritingCanvas();
+
       const overlay = document.getElementById('welcomeOverlay');
       if (userName) {
         overlay.style.display = 'none';
@@ -1703,6 +1962,423 @@
         : 'Click to upload ANY study file';
     }
 
+    /* ================= HANDWRITTEN NOTES SKETCHPAD & SCANNER ================= */
+    function initHandwritingCanvas() {
+      const canvas = document.getElementById('handwritingCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        // Save snapshot for Undo before starting stroke
+        if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
+        hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
+        if (hwUndoStacks[currentHwPageIdx].length > 15) hwUndoStacks[currentHwPageIdx].shift();
+
+        isDrawing = true;
+        const pt = getCanvasPoint(e);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        if (isEraser) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = penColor;
+          ctx.lineWidth = penSize;
+        }
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      });
+
+      function endStroke(e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.globalCompositeOperation = 'source-over';
+        if (e && e.pointerId !== undefined) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+        saveCurrentHandwritingPage();
+      }
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    function saveCurrentHandwritingPage() {
+      const canvas = document.getElementById('handwritingCanvas');
+      if (!canvas) return;
+      hwPages[currentHwPageIdx].dataUrl = canvas.toDataURL('image/png');
+      try {
+        localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages));
+      } catch (e) {
+        console.warn('Handwriting autosave quota warning:', e);
+      }
+    }
+
+    function loadHandwritingPageToCanvas(idx) {
+      const canvas = document.getElementById('handwritingCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const savedUrl = hwPages[idx]?.dataUrl;
+      if (savedUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = savedUrl;
+      }
+      updateHandwritingPageUI();
+    }
+
+    function updateHandwritingPageUI() {
+      document.getElementById('hwPageIndicator').textContent = `Page ${currentHwPageIdx + 1} of ${hwPages.length}`;
+      document.getElementById('prevHwPageBtn').disabled = currentHwPageIdx === 0;
+      document.getElementById('nextHwPageBtn').disabled = currentHwPageIdx >= hwPages.length - 1;
+      document.getElementById('delHwPageBtn').style.display = hwPages.length > 1 ? 'inline-block' : 'none';
+    }
+
+    function setPenColor(color, btn) {
+      isEraser = false;
+      penColor = color;
+      document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
+      document.getElementById('eraserToolBtn').classList.remove('active-tool');
+      btn.classList.add('active-tool');
+    }
+
+    function setPenSize(size, btn) {
+      penSize = size;
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active-tool'));
+      btn.classList.add('active-tool');
+    }
+
+    function toggleEraser() {
+      isEraser = !isEraser;
+      document.getElementById('eraserToolBtn').classList.toggle('active-tool', isEraser);
+      if (isEraser) {
+        document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
+      }
+    }
+
+    function togglePaperStyle() {
+      isLinedPaper = !isLinedPaper;
+      const shell = document.getElementById('hwCanvasShell');
+      const btn = document.getElementById('paperStyleBtn');
+      shell.classList.toggle('lined-paper', isLinedPaper);
+      btn.textContent = isLinedPaper ? '📏 Lined: On' : '📄 Lined: Off';
+    }
+
+    function undoHandwritingStroke() {
+      const stack = hwUndoStacks[currentHwPageIdx];
+      if (!stack || stack.length === 0) return;
+      const prevDataUrl = stack.pop();
+      hwPages[currentHwPageIdx].dataUrl = prevDataUrl;
+      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    function clearCurrentHandwritingPage() {
+      if (!confirm('Clear everything drawn on this page?')) return;
+      const canvas = document.getElementById('handwritingCanvas');
+      const ctx = canvas.getContext('2d');
+      if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
+      hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hwPages[currentHwPageIdx].dataUrl = null;
+      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+    }
+
+    function changeHandwritingPage(delta) {
+      saveCurrentHandwritingPage();
+      const nextIdx = currentHwPageIdx + delta;
+      if (nextIdx < 0 || nextIdx >= hwPages.length) return;
+      currentHwPageIdx = nextIdx;
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    function addHandwritingPage() {
+      saveCurrentHandwritingPage();
+      hwPages.push({ dataUrl: null });
+      hwUndoStacks.push([]);
+      currentHwPageIdx = hwPages.length - 1;
+      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    function deleteCurrentHandwritingPage() {
+      if (hwPages.length <= 1) return;
+      if (!confirm('Delete this handwritten page?')) return;
+      hwPages.splice(currentHwPageIdx, 1);
+      hwUndoStacks.splice(currentHwPageIdx, 1);
+      if (currentHwPageIdx >= hwPages.length) currentHwPageIdx = hwPages.length - 1;
+      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    // Combines all drawn pages onto a crisp white background PNG for accurate AI/OCR scanning
+    async function buildCombinedHandwritingDataUrl() {
+      saveCurrentHandwritingPage();
+      const validUrls = hwPages.map(p => p.dataUrl).filter(Boolean);
+      if (validUrls.length === 0) return null;
+
+      const loadedImgs = await Promise.all(
+        validUrls.map(url => new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        }))
+      );
+
+      const imgs = loadedImgs.filter(Boolean);
+      if (imgs.length === 0) return null;
+
+      const pageW = 900;
+      const pageH = 500;
+      const offscreen = document.createElement('canvas');
+      offscreen.width = pageW;
+      offscreen.height = pageH * imgs.length;
+
+      const octx = offscreen.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, offscreen.width, offscreen.height);
+
+      let hasInk = false;
+      imgs.forEach((img, idx) => {
+        octx.drawImage(img, 0, idx * pageH, pageW, pageH);
+      });
+
+      const pixels = octx.getImageData(0, 0, offscreen.width, offscreen.height).data;
+      for (let i = 0; i < pixels.length; i += 16) {
+        if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) {
+          hasInk = true;
+          break;
+        }
+      }
+      if (!hasInk) return null;
+
+      return offscreen.toDataURL('image/png');
+    }
+
+    async function runOfflineBrowserOcr(imageDataUrl) {
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('Offline OCR engine is not cached yet. Open the site once while online first.');
+      }
+      const result = await Tesseract.recognize(imageDataUrl, 'eng');
+      return (result?.data?.text || '').trim();
+    }
+
+    function buildOfflineReviewerFromText(rawText, sourceLabel = 'Handwritten Notes') {
+      const cleanLines = rawText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 2);
+
+      const titleCandidate = cleanLines[0]
+        ? cleanLines[0].slice(0, 52)
+        : `${sourceLabel} (${new Date().toLocaleDateString()})`;
+
+      const summary = cleanLines.length > 0
+        ? cleanLines.slice(0, 4).join(' ')
+        : 'Scanned handwritten notes saved offline. Connect to the internet anytime to generate AI video explanations and custom quizzes.';
+
+      const keyPoints = cleanLines.length > 0
+        ? cleanLines.slice(0, 7)
+        : ['Handwritten note page saved offline.'];
+
+      const offlineCards = keyPoints.map((pt, i) => ({
+        question: `Key Concept #${i + 1} from ${titleCandidate}`,
+        answer: pt
+      }));
+
+      return {
+        id: 'kit_' + Date.now(),
+        createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        title: titleCandidate,
+        summary,
+        keyPoints,
+        studyNotesContext: rawText,
+        videos: [],
+        pinnedVideos: [],
+        activeFlashcardDiff: 'Medium',
+        flashcardsByDiff: { Medium: offlineCards },
+        personalNotes: rawText,
+        qaHistory: [],
+        lastQuiz: [],
+        todos: [
+          { text: 'Review scanned handwritten concepts', done: false },
+          { text: 'Practice offline flashcard deck', done: false },
+          { text: 'Sync online later for AI quiz & videos', done: false }
+        ]
+      };
+    }
+
+    async function previewHandwritingText() {
+      const status = document.getElementById('hwStatusBanner');
+      const errBox = document.getElementById('hwErrorBanner');
+      const btn = document.getElementById('previewOcrBtn');
+
+      errBox.style.display = 'none';
+      const combinedUrl = await buildCombinedHandwritingDataUrl();
+      if (!combinedUrl) {
+        alert('Please write something on the canvas pad first!');
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = '🐸 Reading your handwriting...';
+      status.style.display = 'block';
+
+      try {
+        const text = await runOfflineBrowserOcr(combinedUrl);
+        document.getElementById('hwScannedTextarea').value = text || '(No clear printed words detected — you can type or edit your notes here!)';
+        document.getElementById('hwOcrPreviewBox').style.display = 'block';
+      } catch (err) {
+        errBox.textContent = `Error: ${err.message}`;
+        errBox.style.display = 'block';
+      } finally {
+        status.style.display = 'none';
+        btn.disabled = false;
+      }
+    }
+
+    async function createReviewerFromEditedHwText() {
+      const text = document.getElementById('hwScannedTextarea').value.trim();
+      if (!text) {
+        alert('Please enter or scan some note text first!');
+        return;
+      }
+      await processHandwritingPayload({ extractedText: text, base64Png: null });
+    }
+
+    async function scanHandwritingToReviewer() {
+      const errBox = document.getElementById('hwErrorBanner');
+      errBox.style.display = 'none';
+
+      const combinedUrl = await buildCombinedHandwritingDataUrl();
+      if (!combinedUrl) {
+        alert('Please write your notes on the pad first!');
+        return;
+      }
+
+      const base64Png = combinedUrl.split(',')[1];
+      await processHandwritingPayload({ extractedText: '', base64Png, fullDataUrl: combinedUrl });
+    }
+
+    async function processHandwritingPayload({ extractedText, base64Png, fullDataUrl }) {
+      const scanBtn = document.getElementById('scanHwBtn');
+      const status = document.getElementById('hwStatusBanner');
+      const errBox = document.getElementById('hwErrorBanner');
+
+      scanBtn.disabled = true;
+      status.style.display = 'block';
+      errBox.style.display = 'none';
+
+      try {
+        // Offline Path: Build Reviewer locally using browser OCR
+        if (!navigator.onLine) {
+          status.textContent = '🟠 Offline Mode: Scanning handwriting locally in your browser...';
+          const textToUse = extractedText || (await runOfflineBrowserOcr(fullDataUrl));
+          if (!textToUse) {
+            throw new Error('Could not read text clearly offline. Try writing larger or using "Preview Scanned Text" to type it in.');
+          }
+          const offlineKit = buildOfflineReviewerFromText(textToUse, 'Handwritten Notes');
+          historyList.unshift(offlineKit);
+          historyList = historyList.slice(0, 20);
+          activeKitId = offlineKit.id;
+          persistHistory();
+          renderSavedSidebar();
+          loadLessonIntoViews(offlineKit);
+          switchTab('reviewer');
+          return;
+        }
+
+        // Online Path: Send handwritten image/text to Gemini Vision API for rich Reviewer
+        status.textContent = '🐸 Scanning your handwritten notes with AI & building your Study Reviewer...';
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'generate',
+            mimeType: base64Png ? 'image/png' : null,
+            data: base64Png || null,
+            extractedText: extractedText || '',
+            fileName: 'Handwritten Notes',
+            notes: 'These are handwritten student study notes. Transcribe all handwritten concepts accurately and create a structured reviewer, key takeaways, topic video guides, and flashcards.'
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not scan handwritten notes.');
+
+        const rawObjectives = (data.objectives && data.objectives.length > 0)
+          ? data.objectives
+          : [
+              'Read and understand the Study Reviewer',
+              'Complete the Flashcard deck',
+              'Pass a Practice Quiz on this topic'
+            ];
+
+        const newEntry = {
+          id: 'kit_' + Date.now(),
+          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          title: data.title || 'Handwritten Study Notes',
+          summary: data.summary || '',
+          keyPoints: data.keyPoints || [],
+          studyNotesContext: data.studyNotesContext || extractedText || '',
+          videos: data.videos || [],
+          pinnedVideos: [],
+          activeFlashcardDiff: 'Medium',
+          flashcardsByDiff: { Medium: data.flashcards || [] },
+          personalNotes: data.studyNotesContext || extractedText || '',
+          qaHistory: [],
+          lastQuiz: [],
+          todos: rawObjectives.map(text => ({ text, done: false }))
+        };
+
+        historyList.unshift(newEntry);
+        historyList = historyList.slice(0, 20);
+        activeKitId = newEntry.id;
+        persistHistory();
+
+        renderSavedSidebar();
+        loadLessonIntoViews(newEntry);
+        switchTab('reviewer');
+      } catch (err) {
+        errBox.textContent = `Error: ${err.message}`;
+        errBox.style.display = 'block';
+      } finally {
+        status.style.display = 'none';
+        scanBtn.disabled = false;
+      }
+    }
+
+    /* ================= SAVED HISTORY & LESSON VIEWS ================= */
     function renderSavedSidebar() {
       const list = document.getElementById('savedList');
       if (historyList.length === 0) {
@@ -1763,9 +2439,9 @@
       document.getElementById('activeLessonBadge').textContent = '🐸 Current Lesson: None selected';
       document.getElementById('reviewerEmptyState').style.display = 'flex';
       document.getElementById('reviewerContentWrap').style.display = 'none';
-      document.getElementById('flashcardStageContainer').innerHTML = `<div class="empty-state"><span>🐸</span><div>Upload a file first to unlock flashcards.</div></div>`;
+      document.getElementById('flashcardStageContainer').innerHTML = `<div class="empty-state"><span>🐸</span><div>Upload a file or scan handwritten notes first to unlock flashcards.</div></div>`;
       document.getElementById('personalNotesEditor').value = '';
-      document.getElementById('quizArea').innerHTML = `<div class="empty-state"><span>🐸</span><div>Upload a file first to take a practice quiz.</div></div>`;
+      document.getElementById('quizArea').innerHTML = `<div class="empty-state"><span>🐸</span><div>Upload a file or scan handwritten notes first to take a practice quiz.</div></div>`;
       renderTodoSidebar(null);
     }
 
@@ -1794,8 +2470,7 @@
       renderPinnedVideos(kit);
       renderQaMessages(kit);
 
-      // Automatically upgrade older saved lessons that didn't have embedded videoIds yet
-      if (Array.isArray(kit.videos) && kit.videos.length > 0 && !kit.videos.some(v => sanitizeVideoId(v.videoId))) {
+      if (navigator.onLine && Array.isArray(kit.videos) && kit.videos.length > 0 && !kit.videos.some(v => sanitizeVideoId(v.videoId))) {
         generateLessonVideos();
       }
 
@@ -1817,6 +2492,10 @@
 
     /* ================= INLINE KEY CONCEPT VIDEO SPOTLIGHT ================= */
     async function watchKeyConcept(ptIdx) {
+      if (!navigator.onLine) {
+        alert('🟠 You are currently offline. Connect to the internet to stream YouTube video explanations!');
+        return;
+      }
       const kit = getActiveKit();
       if (!kit || !kit.keyPoints?.[ptIdx]) return;
 
@@ -1898,7 +2577,9 @@
       if (videos.length === 0) {
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align:center; padding:18px; background:var(--green-soft); border-radius:14px; border:1px dashed #6ee7b7;">
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">No topic video players loaded for this lesson yet.</p>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+              ${navigator.onLine ? 'No topic video players loaded for this lesson yet.' : '🟠 Offline Mode: Connect to the internet to load embedded YouTube topic videos.'}
+            </p>
             <button class="btn-primary" style="padding:9px 16px; font-size:12.5px;" onclick="generateLessonVideos()">Load Topic Videos 🐸</button>
           </div>
         `;
@@ -1960,6 +2641,10 @@
     }
 
     async function generateLessonVideos() {
+      if (!navigator.onLine) {
+        alert('🟠 You are currently offline. Connect to the internet to fetch YouTube topic videos!');
+        return;
+      }
       const kit = getActiveKit();
       if (!kit) return;
 
@@ -2077,6 +2762,10 @@
     }
 
     async function askLessonQuestion() {
+      if (!navigator.onLine) {
+        alert('🟠 You are currently offline. Connect to the internet to ask Study Buddy AI follow-up questions!');
+        return;
+      }
       const kit = getActiveKit();
       if (!kit) return;
 
@@ -2148,6 +2837,11 @@
         return;
       }
 
+      if (!navigator.onLine) {
+        alert('🟠 You are currently offline. Saved Medium flashcards work offline, or connect to generate new difficulty decks!');
+        return;
+      }
+
       const loader = document.getElementById('flashcardLoading');
       const errBox = document.getElementById('flashcardError');
       loader.style.display = 'block';
@@ -2155,601 +2849,4 @@
 
       try {
         const contextText = `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`;
-        const response = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'flashcards',
-            difficulty: diff,
-            lessonContext: contextText
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Failed to generate flashcards.');
-
-        kit.flashcardsByDiff[diff] = data.flashcards || [];
-        currentCardIndex = 0;
-        currentCardFlipped = false;
-        persistHistory();
-        renderSingleFlashcard(kit);
-      } catch (err) {
-        errBox.textContent = `Error: ${err.message}`;
-        errBox.style.display = 'block';
-      } finally {
-        loader.style.display = 'none';
-      }
-    }
-
-    function renderSingleFlashcard(kit) {
-      const container = document.getElementById('flashcardStageContainer');
-      const deck = (kit.flashcardsByDiff && kit.flashcardsByDiff[currentFlashcardDiff]) || kit.flashcards || [];
-
-      if (deck.length === 0) {
-        container.innerHTML = `<div class="empty-state"><span>🐸</span><div>No flashcards available for this difficulty.</div></div>`;
-        return;
-      }
-
-      if (currentCardIndex >= deck.length) currentCardIndex = 0;
-      const card = deck[currentCardIndex];
-
-      container.innerHTML = `
-        <div class="flip-stage-wrap">
-          <div class="flip-scene">
-            <div class="flip-card-inner ${currentCardFlipped ? 'is-flipped' : ''}" id="singleFlipCard" onclick="toggleSingleCardFlip()">
-              <div class="flip-face flip-face-front">
-                <svg class="card-lilypad-watermark" width="120" height="120" viewBox="0 0 120 120" fill="none">
-                  <circle cx="75" cy="75" r="45" fill="#10b981"/>
-                  <path d="M75 75L118 55L115 88Z" fill="#ffffff"/>
-                </svg>
-                <div class="flip-card-top">
-                  <span class="pill-badge" style="margin:0;">🐸 ${escapeHtml(currentFlashcardDiff)} • Question</span>
-                  <span style="color:var(--green-main);">↻ Click card to flip</span>
-                </div>
-                <div class="flip-card-body">${escapeHtml(card.question)}</div>
-                <div class="flip-card-bottom">
-                  <span>Card ${currentCardIndex + 1} of ${deck.length}</span>
-                  <span>Front</span>
-                </div>
-              </div>
-
-              <div class="flip-face flip-face-back">
-                <svg class="card-lilypad-watermark" width="120" height="120" viewBox="0 0 120 120" fill="none">
-                  <circle cx="75" cy="75" r="45" fill="#a7f3d0"/>
-                  <path d="M75 75L118 55L115 88Z" fill="#059669"/>
-                </svg>
-                <div class="flip-card-top">
-                  <span style="background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:999px;">🐸 Answer</span>
-                  <span>↻ Click to flip back</span>
-                </div>
-                <div class="flip-card-body">${escapeHtml(card.answer)}</div>
-                <div class="flip-card-bottom">
-                  <span>Card ${currentCardIndex + 1} of ${deck.length}</span>
-                  <span>Back</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flashcard-controls">
-            <button class="btn-soft" onclick="prevFlashcard()" ${currentCardIndex === 0 ? 'disabled' : ''}>← Previous</button>
-            <span class="card-counter-label">${currentCardIndex + 1} / ${deck.length}</span>
-            <button class="btn-soft" onclick="toggleSingleCardFlip()">↻ Flip Card</button>
-            <button class="btn-primary" onclick="nextFlashcard(${deck.length})">
-              ${currentCardIndex === deck.length - 1 ? 'Finish Deck 🐸' : 'Next →'}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleSingleCardFlip() {
-      currentCardFlipped = !currentCardFlipped;
-      document.getElementById('singleFlipCard')?.classList.toggle('is-flipped', currentCardFlipped);
-    }
-
-    function prevFlashcard() {
-      const kit = getActiveKit();
-      if (!kit || currentCardIndex <= 0) return;
-      currentCardIndex--;
-      currentCardFlipped = false;
-      renderSingleFlashcard(kit);
-    }
-
-    function nextFlashcard(total) {
-      const kit = getActiveKit();
-      if (!kit) return;
-      if (currentCardIndex < total - 1) {
-        currentCardIndex++;
-        currentCardFlipped = false;
-        renderSingleFlashcard(kit);
-      } else {
-        autoCheckObjectiveByKeyword('flashcard');
-        alert('🐸 Ribbit! Awesome job! You reviewed all flashcards in this deck!');
-        currentCardIndex = 0;
-        currentCardFlipped = false;
-        renderSingleFlashcard(kit);
-      }
-    }
-
-    /* ================= SEPARATE NOTES TAB ================= */
-    function savePersonalNotes() {
-      const kit = getActiveKit();
-      if (!kit) return;
-      kit.personalNotes = document.getElementById('personalNotesEditor').value;
-      persistHistory();
-      const badge = document.getElementById('notesSavedStatus');
-      badge.textContent = 'Saving...';
-      clearTimeout(window._noteSaveTimer);
-      window._noteSaveTimer = setTimeout(() => { badge.textContent = '🐸 Saved'; }, 350);
-    }
-
-    /* ================= CUSTOM PRACTICE QUIZ + DROPDOWN WHY ================= */
-    function selectQuizDifficulty(diff) {
-      currentQuizDiff = diff;
-      updateDiffPillsUI('.quiz-diff-pill', 'qdiff', diff);
-    }
-
-    async function generateCustomQuiz() {
-      const kit = getActiveKit();
-      if (!kit) {
-        alert('Please upload a lesson first!');
-        return;
-      }
-
-      const countVal = Math.min(20, Math.max(1, parseInt(document.getElementById('quizCountInput').value, 10) || 5));
-      document.getElementById('quizCountInput').value = countVal;
-
-      const btn = document.getElementById('generateQuizBtn');
-      const loader = document.getElementById('quizLoading');
-      const errBox = document.getElementById('quizError');
-
-      btn.disabled = true;
-      loader.style.display = 'block';
-      errBox.style.display = 'none';
-
-      try {
-        const contextText = `Title: ${kit.title}\nSummary: ${kit.summary}\nKey Points:\n${(kit.keyPoints || []).join('\n')}\nDetailed Notes:\n${kit.studyNotesContext || ''}`;
-        const response = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'quiz',
-            difficulty: currentQuizDiff,
-            questionCount: countVal,
-            lessonContext: contextText
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Failed to generate quiz.');
-
-        kit.lastQuiz = data.quiz || [];
-        kit.lastQuizDiff = currentQuizDiff;
-        kit.lastQuizSubmitted = false;
-        kit.lastQuizSelections = {};
-
-        quizSubmitted = false;
-        userQuizSelections = {};
-        persistHistory();
-        renderQuizArea(kit);
-      } catch (err) {
-        errBox.textContent = `Error: ${err.message}`;
-        errBox.style.display = 'block';
-      } finally {
-        loader.style.display = 'none';
-        btn.disabled = false;
-      }
-    }
-
-    function renderQuizArea(kit) {
-      const area = document.getElementById('quizArea');
-      const questions = kit.lastQuiz || [];
-
-      if (questions.length === 0) {
-        area.innerHTML = `<div class="empty-state"><span>🐸</span><div>Choose how many questions you want and your difficulty above, then click <strong>Generate Quiz</strong>!</div></div>`;
-        return;
-      }
-
-      let scoreHtml = '';
-      if (quizSubmitted) {
-        let correctCount = 0;
-        questions.forEach((q, idx) => {
-          if (userQuizSelections[idx] === q.answerIndex) correctCount++;
-        });
-        const pct = Math.round((correctCount / questions.length) * 100);
-        scoreHtml = `
-          <div class="quiz-score-banner">
-            <div>
-              <div style="font-size:12px; opacity:0.85;">🐸 Quiz Completed (${escapeHtml(kit.lastQuizDiff || currentQuizDiff)})</div>
-              <div style="font-size:20px; font-weight:800;">Score: ${correctCount} / ${questions.length} (${pct}%)</div>
-            </div>
-            <button class="btn-soft" onclick="retakeCurrentQuiz()">Retake Quiz</button>
-          </div>
-        `;
-      }
-
-      const itemsHtml = questions.map((item, qIdx) => {
-        const chosen = userQuizSelections[qIdx];
-        const optionsHtml = (item.options || []).map((opt, oIdx) => {
-          let cls = 'quiz-opt';
-          let statusTag = '';
-
-          if (!quizSubmitted) {
-            if (chosen === oIdx) cls += ' selected-opt';
-          } else {
-            if (oIdx === item.answerIndex) {
-              cls += ' correct-opt';
-              statusTag = '<span>✓ Correct Answer</span>';
-            } else if (chosen === oIdx && chosen !== item.answerIndex) {
-              cls += ' wrong-opt';
-              statusTag = '<span>✗ Your Choice</span>';
-            }
-          }
-
-          return `
-            <button class="${cls}" ${quizSubmitted ? 'disabled' : ''} onclick="chooseQuizOption(${qIdx}, ${oIdx})">
-              <span>${escapeHtml(opt)}</span>
-              ${statusTag}
-            </button>
-          `;
-        }).join('');
-
-        const whySection = quizSubmitted ? `
-          <div>
-            <button class="why-dropdown-btn" onclick="toggleWhyDropdown(${qIdx}, this)">
-              <span>▼</span> Why is this the answer?
-            </button>
-            <div class="why-explanation-box" id="whyBox-${qIdx}">
-              <strong>Explanation:</strong> ${escapeHtml(item.explanation || 'This matches the key concept from your lesson material.')}
-            </div>
-          </div>
-        ` : '';
-
-        return `
-          <div class="quiz-item">
-            <div class="quiz-q">${qIdx + 1}. ${escapeHtml(item.question)}</div>
-            <div class="quiz-options">${optionsHtml}</div>
-            ${whySection}
-          </div>
-        `;
-      }).join('');
-
-      const submitBtnHtml = !quizSubmitted ? `
-        <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="submitQuiz()">Submit Quiz & See Answers</button>
-      ` : '';
-
-      area.innerHTML = scoreHtml + itemsHtml + submitBtnHtml;
-    }
-
-    function chooseQuizOption(qIdx, oIdx) {
-      if (quizSubmitted) return;
-      const kit = getActiveKit();
-      if (!kit) return;
-
-      userQuizSelections[qIdx] = oIdx;
-      kit.lastQuizSelections = userQuizSelections;
-      persistHistory();
-      renderQuizArea(kit);
-    }
-
-    function submitQuiz() {
-      const kit = getActiveKit();
-      if (!kit || !kit.lastQuiz) return;
-
-      const unanswered = kit.lastQuiz.length - Object.keys(userQuizSelections).length;
-      if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit anyway?`)) {
-        return;
-      }
-
-      quizSubmitted = true;
-      kit.lastQuizSubmitted = true;
-      persistHistory();
-      renderQuizArea(kit);
-      autoCheckObjectiveByKeyword('quiz');
-    }
-
-    function retakeCurrentQuiz() {
-      const kit = getActiveKit();
-      if (!kit) return;
-      quizSubmitted = false;
-      userQuizSelections = {};
-      kit.lastQuizSubmitted = false;
-      kit.lastQuizSelections = {};
-      persistHistory();
-      renderQuizArea(kit);
-    }
-
-    function toggleWhyDropdown(qIdx, btn) {
-      const box = document.getElementById(`whyBox-${qIdx}`);
-      if (!box) return;
-      const isOpen = box.classList.toggle('open');
-      btn.innerHTML = isOpen ? '<span>▲</span> Hide explanation' : '<span>▼</span> Why is this the answer?';
-    }
-
-    /* ================= RIGHT SIDEBAR: STUDY OBJECTIVES TO-DO LIST ================= */
-    function renderTodoSidebar(kit) {
-      const container = document.getElementById('todoListContainer');
-      const badge = document.getElementById('todoCountBadge');
-      const fill = document.getElementById('todoProgressFill');
-      const banner = document.getElementById('todoCompleteBanner');
-      const ring = document.getElementById('progressRing');
-      const caption = document.getElementById('objectiveRingCaption');
-
-      if (!kit) {
-        container.innerHTML = `<div class="saved-sub">Upload a lesson to see your study objectives.</div>`;
-        badge.textContent = '0/0';
-        fill.style.width = '0%';
-        banner.style.display = 'none';
-        ring.style.strokeDashoffset = 251;
-        caption.textContent = '0% of lesson objectives done';
-        return;
-      }
-
-      const todos = kit.todos || [];
-      const doneCount = todos.filter(t => t.done).length;
-      const totalCount = todos.length;
-      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-
-      badge.textContent = `${doneCount}/${totalCount}`;
-      fill.style.width = `${pct}%`;
-      caption.textContent = `${pct}% of lesson objectives done`;
-
-      const circumference = 251;
-      ring.style.strokeDashoffset = circumference - (pct / 100) * circumference;
-
-      banner.style.display = (totalCount > 0 && doneCount === totalCount) ? 'block' : 'none';
-
-      if (todos.length === 0) {
-        container.innerHTML = `<div class="saved-sub">No objectives yet. Add one below!</div>`;
-        return;
-      }
-
-      container.innerHTML = todos.map((item, idx) => `
-        <div class="todo-item ${item.done ? 'done' : ''}">
-          <label class="todo-left">
-            <input type="checkbox" class="todo-checkbox" ${item.done ? 'checked' : ''} onchange="toggleObjective(${idx})" />
-            <span class="todo-text">${escapeHtml(item.text)}</span>
-          </label>
-          <button class="todo-del" title="Remove objective" onclick="deleteObjective(${idx})">×</button>
-        </div>
-      `).join('');
-    }
-
-    function toggleObjective(idx) {
-      const kit = getActiveKit();
-      if (!kit || !kit.todos?.[idx]) return;
-      kit.todos[idx].done = !kit.todos[idx].done;
-      persistHistory();
-      renderTodoSidebar(kit);
-      renderSavedSidebar();
-    }
-
-    function addCustomObjective() {
-      const kit = getActiveKit();
-      if (!kit) {
-        alert('Select or upload a lesson first!');
-        return;
-      }
-      const input = document.getElementById('newTodoInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      if (!kit.todos) kit.todos = [];
-      kit.todos.push({ text, done: false });
-      input.value = '';
-      persistHistory();
-      renderTodoSidebar(kit);
-      renderSavedSidebar();
-    }
-
-    function deleteObjective(idx) {
-      const kit = getActiveKit();
-      if (!kit || !kit.todos) return;
-      kit.todos.splice(idx, 1);
-      persistHistory();
-      renderTodoSidebar(kit);
-      renderSavedSidebar();
-    }
-
-    function completeAllObjectives() {
-      const kit = getActiveKit();
-      if (!kit || !kit.todos) return;
-      kit.todos.forEach(t => { t.done = true; });
-      persistHistory();
-      renderTodoSidebar(kit);
-      renderSavedSidebar();
-    }
-
-    function autoCheckObjectiveByKeyword(keyword) {
-      const kit = getActiveKit();
-      if (!kit || !kit.todos) return;
-      let changed = false;
-      kit.todos.forEach(t => {
-        if (!t.done && t.text.toLowerCase().includes(keyword)) {
-          t.done = true;
-          changed = true;
-        }
-      });
-      if (changed) {
-        persistHistory();
-        renderTodoSidebar(kit);
-        renderSavedSidebar();
-      }
-    }
-
-    /* ================= MULTI-FORMAT FILE PARSER & GENERATOR ================= */
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function extractPptxText(arrayBuffer) {
-      const zip = await JSZip.loadAsync(arrayBuffer);
-      const slidePaths = Object.keys(zip.files)
-        .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
-        .sort((a, b) => parseInt(a.match(/slide(\d+)\.xml/i)[1], 10) - parseInt(b.match(/slide(\d+)\.xml/i)[1], 10));
-
-      const slidesOutput = [];
-      for (let i = 0; i < slidePaths.length; i++) {
-        const xmlText = await zip.files[slidePaths[i]].async('string');
-        const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
-        const textNodes = xmlDoc.getElementsByTagNameNS('*', 't');
-        const parts = [];
-        for (let j = 0; j < textNodes.length; j++) {
-          if (textNodes[j].textContent) parts.push(textNodes[j].textContent);
-        }
-        if (parts.length > 0) slidesOutput.push(`--- Slide ${i + 1} ---\n${parts.join(' ')}`);
-      }
-      return slidesOutput.join('\n\n');
-    }
-
-    async function prepareUploadPayload(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      const nativeMimeTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-
-      if (nativeMimeTypes.includes(file.type) || ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
-        if (file.size > 4 * 1024 * 1024) {
-          throw new Error('PDF or image files must be under 4 MB. For large presentations, upload the .pptx or .docx file directly!');
-        }
-        const mime = file.type || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
-        const base64Data = await fileToBase64(file);
-        return { mimeType: mime, data: base64Data, extractedText: '', fileName: file.name };
-      }
-
-      if (ext === 'docx') {
-        const buffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer: buffer });
-        if (!result.value.trim()) throw new Error('Could not find readable text inside that .docx file.');
-        return { mimeType: null, data: null, extractedText: result.value, fileName: file.name };
-      }
-
-      if (ext === 'pptx') {
-        const buffer = await file.arrayBuffer();
-        const text = await extractPptxText(buffer);
-        if (!text.trim()) throw new Error('No text found in the slides.');
-        return { mimeType: null, data: null, extractedText: text, fileName: file.name };
-      }
-
-      if (['xlsx', 'xls', 'ods'].includes(ext)) {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        const sheetsText = workbook.SheetNames.map(name => `--- Sheet: ${name} ---\n${XLSX.utils.sheet_to_csv(workbook.Sheets[name])}`).join('\n\n');
-        if (!sheetsText.trim()) throw new Error('That spreadsheet appears to be empty.');
-        return { mimeType: null, data: null, extractedText: sheetsText, fileName: file.name };
-      }
-
-      if (ext === 'doc' || ext === 'ppt') {
-        throw new Error(`Older .${ext} files cannot be scanned directly. Open it and click Save As → .${ext}x (or .pdf), then upload again!`);
-      }
-
-      const rawText = await file.text();
-      if (rawText.includes('\u0000')) {
-        throw new Error(`Unsupported binary file (.${ext}). Please upload a PDF, Word (.docx), PowerPoint (.pptx), Excel, image, or text file.`);
-      }
-      if (!rawText.trim()) throw new Error('The uploaded file is empty.');
-      return { mimeType: null, data: null, extractedText: rawText, fileName: file.name };
-    }
-
-    async function generateStudyKit() {
-      const file = document.getElementById('fileInput').files[0];
-      const notes = document.getElementById('notesInput').value.trim();
-      const btn = document.getElementById('generateBtn');
-      const status = document.getElementById('uploadStatusBanner');
-      const errorBox = document.getElementById('uploadErrorBanner');
-
-      if (!file && !notes) {
-        alert('Please upload a file or paste some notes first!');
-        return;
-      }
-
-      btn.disabled = true;
-      status.style.display = 'block';
-      errorBox.style.display = 'none';
-
-      try {
-        const filePayload = file
-          ? await prepareUploadPayload(file)
-          : { mimeType: null, data: null, extractedText: '', fileName: '' };
-
-        const response = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'generate',
-            mimeType: filePayload.mimeType,
-            data: filePayload.data,
-            extractedText: filePayload.extractedText,
-            fileName: filePayload.fileName,
-            notes
-          })
-        });
-
-        const rawResponseText = await response.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawResponseText);
-        } catch {
-          throw new Error(`Server returned an unexpected response (Status ${response.status}).`);
-        }
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Something went wrong while generating the reviewer.');
-        }
-
-        const rawObjectives = (data.objectives && data.objectives.length > 0)
-          ? data.objectives
-          : [
-              'Read and study the Reviewer overview',
-              'Flip through the Flashcard deck',
-              'Complete a Practice Quiz'
-            ];
-
-        const newEntry = {
-          id: 'kit_' + Date.now(),
-          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          title: data.title || (file ? file.name : 'Study Lesson'),
-          summary: data.summary || '',
-          keyPoints: data.keyPoints || [],
-          studyNotesContext: data.studyNotesContext || filePayload.extractedText || notes || '',
-          videos: data.videos || [],
-          pinnedVideos: [],
-          activeFlashcardDiff: 'Medium',
-          flashcardsByDiff: {
-            Medium: data.flashcards || []
-          },
-          personalNotes: notes || '',
-          qaHistory: [],
-          lastQuiz: [],
-          todos: rawObjectives.map(text => ({ text, done: false }))
-        };
-
-        historyList.unshift(newEntry);
-        historyList = historyList.slice(0, 20);
-        activeKitId = newEntry.id;
-        persistHistory();
-
-        document.getElementById('fileInput').value = '';
-        document.getElementById('notesInput').value = '';
-        updateFileName();
-
-        renderSavedSidebar();
-        loadLessonIntoViews(newEntry);
-        switchTab('reviewer');
-      } catch (err) {
-        errorBox.textContent = `Error: ${err.message}`;
-        errorBox.style.display = 'block';
-      } finally {
-        status.style.display = 'none';
-        btn.disabled = false;
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+        const response = await fetch

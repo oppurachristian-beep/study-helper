@@ -1,0 +1,16 @@
+{
+  "name": "MindMetrics — AI Study Dashboard",
+  "short_name": "MindMetrics",
+  "description": "Offline-capable AI study reviewer, flashcards, quizzes, and handwritten note scanner.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5faf7",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Ccircle cx='20' cy='20' r='9' fill='%2334d399' stroke='%23064e3b' stroke-width='2.5'/%3E%3Ccircle cx='44' cy='20' r='9' fill='%2334d399' stroke='%23064e3b' stroke-width='2.5'/%3E%3Cellipse cx='32' cy='36' rx='22' ry='18' fill='%2334d399' stroke='%23064e3b' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='20' r='4.5' fill='%23064e3b'/%3E%3Ccircle cx='44' cy='20' r='4.5' fill='%23064e3b'/%3E%3Cpath d='M25 36C27.5 39.5 36.5 39.5 39 36' stroke='%23064e3b' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
