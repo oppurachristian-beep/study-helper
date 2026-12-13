@@ -106,12 +106,24 @@
     .color-dot-btn { width: 25px; height: 25px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; transition: transform 0.15s; }
     .color-dot-btn.active-tool { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--green-main); }
     .hw-chip-btn { background: #fff; color: var(--text-dark); border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
-    .hw-chip-btn:hover { background: #d1fae5; color: var(--green-deep); }
+    .hw-chip-btn:hover:not(:disabled) { background: #d1fae5; color: var(--green-deep); }
+    .hw-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .hw-chip-btn.active-tool { background: var(--green-main); color: #fff; border-color: var(--green-deep); }
 
-    .hw-canvas-shell { position: relative; width: 100%; border-radius: 16px; border: 2px solid #a7f3d0; overflow: hidden; background-color: #fff; box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.05); margin-bottom: 12px; }
-    .hw-canvas-shell.lined-paper { background-image: repeating-linear-gradient(to bottom, #ffffff 0px, #ffffff 35px, #e2f3eb 36px); }
+    .hw-canvas-viewport { width: 100%; max-height: 520px; overflow: auto; border-radius: 16px; border: 2px solid #a7f3d0; background: #e8f5ee; box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.06); margin-bottom: 12px; position: relative; }
+    .hw-canvas-shell { --hw-zoom: 1; position: relative; width: 100%; min-width: 100%; background-color: #fff; transform-origin: top left; }
+    .hw-canvas-shell.lined-paper {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff calc(36px * var(--hw-zoom) - 1px),
+        #e2f3eb calc(36px * var(--hw-zoom))
+      );
+    }
     #handwritingCanvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 480; cursor: crosshair; touch-action: none; }
+    #handwritingCanvas.pan-cursor { cursor: grab; }
+    #handwritingCanvas.pan-cursor:active { cursor: grabbing; }
+    .hw-zoom-badge { font-size: 11.5px; font-weight: 800; color: var(--green-deep); min-width: 44px; text-align: center; }
     .hw-page-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .hw-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .hw-ocr-preview { display: none; margin-top: 14px; background: var(--bg-canvas); border: 1px solid #a7f3d0; border-radius: 14px; padding: 14px; }
@@ -348,10 +360,10 @@
         <div class="panel-card">
           <div class="panel-header">
             <h2 class="panel-title">✍️ Handwritten Notes Pad</h2>
-            <span class="pill-badge">🐸 Works Online & Offline</span>
+            <span class="pill-badge">🐸 HD Scan • Online & Offline</span>
           </div>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:13px;">
-            Write your notes with a stylus, finger, or mouse (or snap a photo of notebook paper). Your pages save automatically offline, and clicking <strong>Scan Handwriting & Create Reviewer</strong> turns them into a study reviewer.
+            Write with a stylus, finger, or mouse. Use <strong>🔍+ / 🔍−</strong> (or pinch with two fingers) to zoom up to 250% for neat handwriting—scanning captures the entire HD page clearly.
           </p>
 
           <div class="hw-toolbar">
@@ -361,12 +373,19 @@
               <button class="color-dot-btn" style="background:#1d4ed8;" title="Blue Ink" onclick="setPenColor('#1d4ed8', this)"></button>
               <button class="color-dot-btn" style="background:#dc2626;" title="Red Ink" onclick="setPenColor('#dc2626', this)"></button>
               <button class="hw-chip-btn" id="eraserToolBtn" onclick="toggleEraser()">🧹 Eraser</button>
+              <button class="hw-chip-btn" id="panToolBtn" onclick="togglePanMode()" title="Drag to move around when zoomed in">✋ Pan</button>
             </div>
 
             <div class="hw-tool-group">
               <button class="hw-chip-btn size-btn" data-size="2.5" onclick="setPenSize(2.5, this)">Fine</button>
               <button class="hw-chip-btn size-btn active-tool" data-size="4.5" onclick="setPenSize(4.5, this)">Medium</button>
               <button class="hw-chip-btn size-btn" data-size="7.5" onclick="setPenSize(7.5, this)">Thick</button>
+            </div>
+
+            <div class="hw-tool-group">
+              <button class="hw-chip-btn" id="zoomOutBtn" onclick="changeHandwritingZoom(-0.25)" disabled title="Zoom Out">🔍−</button>
+              <button class="hw-chip-btn" id="zoomResetBtn" onclick="setHandwritingZoom(1)" title="Reset to 100%"><span class="hw-zoom-badge" id="hwZoomLabel">100%</span></button>
+              <button class="hw-chip-btn" id="zoomInBtn" onclick="changeHandwritingZoom(0.25)" title="Zoom In (up to 250%)">🔍+</button>
             </div>
 
             <div class="hw-tool-group">
@@ -380,8 +399,10 @@
             </div>
           </div>
 
-          <div class="hw-canvas-shell lined-paper" id="hwCanvasShell">
-            <canvas id="handwritingCanvas" width="900" height="480"></canvas>
+          <div class="hw-canvas-viewport" id="hwCanvasViewport">
+            <div class="hw-canvas-shell lined-paper" id="hwCanvasShell">
+              <canvas id="handwritingCanvas" width="1800" height="960"></canvas>
+            </div>
           </div>
 
           <div class="hw-page-bar">
@@ -586,6 +607,11 @@
     let isEraser = false;
     let isLinedPaper = true;
 
+    let hwZoom = 1;
+    let isPanMode = false;
+    const HW_MIN_ZOOM = 1;
+    const HW_MAX_ZOOM = 2.5;
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -717,13 +743,45 @@
       document.getElementById('fileLabel').textContent = file ? `Selected: ${file.name}` : 'Click to upload ANY study file';
     }
 
-    /* HANDWRITTEN NOTES SKETCHPAD & SCANNER */
+    /* HANDWRITTEN NOTES SKETCHPAD & ZOOMABLE HD SCANNER */
+    function setHandwritingZoom(nextZoom) {
+      hwZoom = Math.min(HW_MAX_ZOOM, Math.max(HW_MIN_ZOOM, Math.round(nextZoom * 100) / 100));
+      const shell = document.getElementById('hwCanvasShell');
+      if (shell) {
+        shell.style.width = `${Math.round(hwZoom * 100)}%`;
+        shell.style.setProperty('--hw-zoom', hwZoom);
+      }
+      const label = document.getElementById('hwZoomLabel');
+      if (label) label.textContent = `${Math.round(hwZoom * 100)}%`;
+      const outBtn = document.getElementById('zoomOutBtn');
+      const inBtn = document.getElementById('zoomInBtn');
+      if (outBtn) outBtn.disabled = hwZoom <= HW_MIN_ZOOM;
+      if (inBtn) inBtn.disabled = hwZoom >= HW_MAX_ZOOM;
+    }
+
+    function changeHandwritingZoom(delta) {
+      setHandwritingZoom(hwZoom + delta);
+    }
+
+    function togglePanMode() {
+      isPanMode = !isPanMode;
+      if (isPanMode) isEraser = false;
+      document.getElementById('panToolBtn')?.classList.toggle('active-tool', isPanMode);
+      document.getElementById('eraserToolBtn')?.classList.toggle('active-tool', isEraser);
+      document.getElementById('handwritingCanvas')?.classList.toggle('pan-cursor', isPanMode);
+    }
+
     function initHandwritingCanvas() {
       const canvas = document.getElementById('handwritingCanvas');
-      if (!canvas) return;
+      const viewport = document.getElementById('hwCanvasViewport');
+      if (!canvas || !viewport) return;
       const ctx = canvas.getContext('2d');
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+
+      let panStartX = 0, panStartY = 0, scrollStartLeft = 0, scrollStartTop = 0;
+      let isPanning = false;
+      let pinchStartDist = 0, pinchStartZoom = 1;
 
       function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
@@ -733,9 +791,47 @@
         };
       }
 
+      viewport.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          isDrawing = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartZoom = hwZoom;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          setHandwritingZoom(pinchStartZoom * (dist / pinchStartDist));
+        }
+      }, { passive: false });
+
+      viewport.addEventListener('wheel', e => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          changeHandwritingZoom(e.deltaY < 0 ? 0.15 : -0.15);
+        }
+      }, { passive: false });
+
       canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' && !e.isPrimary) return;
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
+
+        if (isPanMode || e.button === 1) {
+          isPanning = true;
+          panStartX = e.clientX;
+          panStartY = e.clientY;
+          scrollStartLeft = viewport.scrollLeft;
+          scrollStartTop = viewport.scrollTop;
+          return;
+        }
+
         if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
         hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
         if (hwUndoStacks[currentHwPageIdx].length > 15) hwUndoStacks[currentHwPageIdx].shift();
@@ -747,22 +843,35 @@
       });
 
       canvas.addEventListener('pointermove', e => {
+        if (isPanning) {
+          e.preventDefault();
+          viewport.scrollLeft = scrollStartLeft - (e.clientX - panStartX);
+          viewport.scrollTop = scrollStartTop - (e.clientY - panStartY);
+          return;
+        }
         if (!isDrawing) return;
         e.preventDefault();
         const pt = getCanvasPoint(e);
         if (isEraser) {
           ctx.globalCompositeOperation = 'destination-out';
-          ctx.lineWidth = 22;
+          ctx.lineWidth = 44;
         } else {
           ctx.globalCompositeOperation = 'source-over';
           ctx.strokeStyle = penColor;
-          ctx.lineWidth = penSize;
+          ctx.lineWidth = penSize * 2;
         }
         ctx.lineTo(pt.x, pt.y);
         ctx.stroke();
       });
 
       function endStroke(e) {
+        if (isPanning) {
+          isPanning = false;
+          if (e?.pointerId !== undefined) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch {}
+          }
+          return;
+        }
         if (!isDrawing) return;
         isDrawing = false;
         ctx.globalCompositeOperation = 'source-over';
@@ -774,6 +883,7 @@
 
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
+      setHandwritingZoom(1);
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
@@ -812,9 +922,12 @@
 
     function setPenColor(color, btn) {
       isEraser = false;
+      isPanMode = false;
       penColor = color;
       document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
-      document.getElementById('eraserToolBtn').classList.remove('active-tool');
+      document.getElementById('eraserToolBtn')?.classList.remove('active-tool');
+      document.getElementById('panToolBtn')?.classList.remove('active-tool');
+      document.getElementById('handwritingCanvas')?.classList.remove('pan-cursor');
       btn.classList.add('active-tool');
     }
 
@@ -826,7 +939,10 @@
 
     function toggleEraser() {
       isEraser = !isEraser;
-      document.getElementById('eraserToolBtn').classList.toggle('active-tool', isEraser);
+      if (isEraser) isPanMode = false;
+      document.getElementById('eraserToolBtn')?.classList.toggle('active-tool', isEraser);
+      document.getElementById('panToolBtn')?.classList.remove('active-tool');
+      document.getElementById('handwritingCanvas')?.classList.remove('pan-cursor');
       if (isEraser) document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
     }
 
@@ -920,8 +1036,8 @@
 
       if (imgs.length === 0) return null;
 
-      const pageW = 900;
-      const pageH = 480;
+      const pageW = 1800;
+      const pageH = 960;
       const offscreen = document.createElement('canvas');
       offscreen.width = pageW;
       offscreen.height = pageH * imgs.length;
@@ -933,7 +1049,7 @@
 
       const pixels = octx.getImageData(0, 0, offscreen.width, offscreen.height).data;
       let hasInk = false;
-      for (let i = 0; i < pixels.length; i += 16) {
+      for (let i = 0; i < pixels.length; i += 32) {
         if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) { hasInk = true; break; }
       }
       return hasInk ? offscreen.toDataURL('image/png') : null;
