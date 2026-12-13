@@ -100,19 +100,55 @@
     .btn-soft:hover { transform: translateY(-1px); box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.32); }
     .btn-soft:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-    /* HANDWRITING SKETCHPAD */
-    .hw-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; background: var(--green-soft); border: 1px solid #a7f3d0; padding: 10px 13px; border-radius: 14px; margin-bottom: 12px; }
-    .hw-tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .color-dot-btn { width: 25px; height: 25px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; transition: transform 0.15s; }
+    /* IPAD NOTES WORKSPACE (HANDWRITTEN NOTES) */
+    .ipad-notes-shell { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+    .ipad-notes-shell.sidebar-collapsed { grid-template-columns: 1fr; }
+    .ipad-notes-shell.sidebar-collapsed .ipad-notes-sidebar { display: none; }
+
+    .ipad-notes-sidebar { background: var(--bg-canvas); border: 1px solid #d1fae5; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 760px; }
+    .ipad-sidebar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ipad-sidebar-title { font-size: 14px; font-weight: 800; color: var(--green-deep); }
+    .ipad-search-input { width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid #a7f3d0; background: #fff; font-family: inherit; font-size: 12.5px; outline: none; }
+    .ipad-search-input:focus { border-color: var(--green-main); }
+
+    .ipad-folder-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ipad-folder-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid #d1fae5; background: #fff; color: var(--text-muted); cursor: pointer; font-family: inherit; }
+    .ipad-folder-pill.active-folder { background: var(--green-main); color: #fff; border-color: var(--green-deep); }
+
+    .ipad-notebooks-list { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; max-height: 540px; padding-right: 2px; }
+    .ipad-note-card { background: #fff; border: 1.5px solid var(--border); border-radius: 13px; padding: 10px 11px; cursor: pointer; transition: 0.15s; position: relative; }
+    .ipad-note-card:hover { border-color: #6ee7b7; background: #f8fcfa; }
+    .ipad-note-card.active-notebook { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: var(--green-main); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.14); }
+    .ipad-note-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+    .ipad-note-card-title { font-size: 13px; font-weight: 800; color: var(--text-dark); line-height: 1.3; word-break: break-word; }
+    .ipad-note-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--text-muted); }
+    .ipad-note-tag { background: #ecfdf5; color: var(--green-deep); border: 1px solid #a7f3d0; padding: 1px 7px; border-radius: 999px; font-weight: 700; font-size: 10px; }
+    .ipad-note-del { border: none; background: transparent; color: #94a3b8; font-size: 15px; line-height: 1; cursor: pointer; padding: 1px 5px; border-radius: 6px; flex-shrink: 0; }
+    .ipad-note-del:hover { background: #fee2e2; color: #dc2626; }
+
+    .ipad-notes-editor { min-width: 0; }
+    .ipad-note-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); }
+    .ipad-title-group { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 220px; }
+    .ipad-note-title-input { flex: 1; border: none; border-bottom: 2px solid transparent; background: transparent; font-family: inherit; font-size: 19px; font-weight: 800; color: var(--text-dark); padding: 4px 6px; border-radius: 8px; outline: none; transition: 0.15s; }
+    .ipad-note-title-input:hover { background: var(--green-soft); }
+    .ipad-note-title-input:focus { background: #fff; border-bottom-color: var(--green-main); }
+    .ipad-meta-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ipad-folder-select { padding: 6px 10px; border-radius: 10px; border: 1px solid #a7f3d0; background: var(--green-soft); color: var(--green-deep); font-family: inherit; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; }
+    .ipad-saved-stamp { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    .hw-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--green-soft); border: 1px solid #a7f3d0; padding: 9px 12px; border-radius: 14px; margin-bottom: 12px; }
+    .hw-tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .color-dot-btn { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; transition: transform 0.15s; }
     .color-dot-btn.active-tool { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--green-main); }
-    .hw-chip-btn { background: #fff; color: var(--text-dark); border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
+    .hw-chip-btn { background: #fff; color: var(--text-dark); border: 1px solid #a7f3d0; padding: 6px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
     .hw-chip-btn:hover:not(:disabled) { background: #d1fae5; color: var(--green-deep); }
     .hw-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .hw-chip-btn.active-tool { background: var(--green-main); color: #fff; border-color: var(--green-deep); }
+    .hw-chip-btn.highlighter-active { background: #fef08a; color: #854d0e; border-color: #eab308; }
 
     .hw-canvas-viewport { width: 100%; max-height: 520px; overflow: auto; border-radius: 16px; border: 2px solid #a7f3d0; background: #e8f5ee; box-shadow: inset 0 2px 8px rgba(6, 78, 59, 0.06); margin-bottom: 12px; position: relative; }
     .hw-canvas-shell { --hw-zoom: 1; position: relative; width: 100%; min-width: 100%; background-color: #fff; transform-origin: top left; }
-    .hw-canvas-shell.lined-paper {
+    .hw-canvas-shell.paper-lined {
       background-image: repeating-linear-gradient(
         to bottom,
         #ffffff 0px,
@@ -120,10 +156,16 @@
         #e2f3eb calc(36px * var(--hw-zoom))
       );
     }
+    .hw-canvas-shell.paper-grid {
+      background-size: calc(28px * var(--hw-zoom)) calc(28px * var(--hw-zoom));
+      background-image:
+        linear-gradient(to right, #e2f3eb 1px, transparent 1px),
+        linear-gradient(to bottom, #e2f3eb 1px, transparent 1px);
+    }
     #handwritingCanvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 480; cursor: crosshair; touch-action: none; }
     #handwritingCanvas.pan-cursor { cursor: grab; }
     #handwritingCanvas.pan-cursor:active { cursor: grabbing; }
-    .hw-zoom-badge { font-size: 11.5px; font-weight: 800; color: var(--green-deep); min-width: 44px; text-align: center; }
+    .hw-zoom-badge { font-size: 11.5px; font-weight: 800; color: var(--green-deep); min-width: 42px; text-align: center; }
     .hw-page-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .hw-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .hw-ocr-preview { display: none; margin-top: 14px; background: var(--bg-canvas); border: 1px solid #a7f3d0; border-radius: 14px; padding: 14px; }
@@ -242,6 +284,10 @@
       .app-layout { grid-template-columns: 225px 1fr; }
       .sidebar-right { grid-column: 1 / -1; position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
+    @media (max-width: 900px) {
+      .ipad-notes-shell { grid-template-columns: 1fr; }
+      .ipad-notes-sidebar { max-height: 300px; }
+    }
     @media (max-width: 768px) {
       .app-layout { grid-template-columns: 1fr; }
       .sidebar-left { position: static; height: auto; flex-direction: row; align-items: center; padding: 12px 16px; overflow-x: auto; }
@@ -260,7 +306,7 @@
     <div class="welcome-card">
       <div class="welcome-badge" data-frog="44"></div>
       <h2>Welcome to MindMetrics</h2>
-      <p>What nickname should we call you? Your reviewers, handwritten notes, flashcards, and study goals save locally so you can study anytime—even offline.</p>
+      <p>What nickname should we call you? Your reviewers, handwritten notebooks, flashcards, and study goals save locally so you can study anytime—even offline.</p>
       <input type="text" id="nicknameInput" class="nickname-input" placeholder="Type your nickname..." maxlength="24" onkeydown="if(event.key === 'Enter') saveNickname()" />
       <button class="btn-primary" style="width:100%;" onclick="saveNickname()">Hop Into MindMetrics →</button>
     </div>
@@ -357,86 +403,124 @@
       </section>
 
       <section class="tab-view" id="tab-handwriting">
-        <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">✍️ Handwritten Notes Pad</h2>
-            <span class="pill-badge">🐸 HD Scan • Online & Offline</span>
-          </div>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:13px;">
-            Write with a stylus, finger, or mouse. Use <strong>🔍+ / 🔍−</strong> (or pinch with two fingers) to zoom up to 250% for neat handwriting—scanning captures the entire HD page clearly.
-          </p>
+        <div class="panel-card" style="padding:18px;">
+          <div class="ipad-notes-shell" id="ipadNotesShell">
+            <!-- LEFT ORGANIZER: IPAD NOTES LIST -->
+            <aside class="ipad-notes-sidebar">
+              <div class="ipad-sidebar-top">
+                <span class="ipad-sidebar-title">📒 Notebooks</span>
+                <button class="btn-primary" style="padding:6px 11px; font-size:12px;" onclick="createNewHandwritingNotebook()">+ New Note</button>
+              </div>
 
-          <div class="hw-toolbar">
-            <div class="hw-tool-group">
-              <button class="color-dot-btn active-tool" style="background:#0f172a;" title="Black Ink" onclick="setPenColor('#0f172a', this)"></button>
-              <button class="color-dot-btn" style="background:#047857;" title="Emerald Ink" onclick="setPenColor('#047857', this)"></button>
-              <button class="color-dot-btn" style="background:#1d4ed8;" title="Blue Ink" onclick="setPenColor('#1d4ed8', this)"></button>
-              <button class="color-dot-btn" style="background:#dc2626;" title="Red Ink" onclick="setPenColor('#dc2626', this)"></button>
-              <button class="hw-chip-btn" id="eraserToolBtn" onclick="toggleEraser()">🧹 Eraser</button>
-              <button class="hw-chip-btn" id="panToolBtn" onclick="togglePanMode()" title="Drag to move around when zoomed in">✋ Pan</button>
+              <input type="text" id="hwNotebookSearch" class="ipad-search-input" placeholder="🔍 Search notes by title..." oninput="renderHandwritingNotebooksList()" />
+
+              <div class="ipad-folder-tabs" id="hwFolderFilterBar">
+                <button class="ipad-folder-pill active-folder" data-folder="All" onclick="setHwFolderFilter('All', this)">All</button>
+                <button class="ipad-folder-pill" data-folder="Lecture" onclick="setHwFolderFilter('Lecture', this)">Lecture</button>
+                <button class="ipad-folder-pill" data-folder="Reviewer" onclick="setHwFolderFilter('Reviewer', this)">Reviewer</button>
+                <button class="ipad-folder-pill" data-folder="Diagrams" onclick="setHwFolderFilter('Diagrams', this)">Diagrams</button>
+                <button class="ipad-folder-pill" data-folder="Formulas" onclick="setHwFolderFilter('Formulas', this)">Formulas</button>
+              </div>
+
+              <div class="ipad-notebooks-list" id="hwNotebooksList"></div>
+            </aside>
+
+            <!-- RIGHT CANVAS WORKSPACE -->
+            <div class="ipad-notes-editor">
+              <div class="ipad-note-header-bar">
+                <div class="ipad-title-group">
+                  <button class="hw-chip-btn" id="toggleHwSidebarBtn" onclick="toggleHwNotebooksSidebar()" title="Show/Hide Notebooks List">☰ Notes</button>
+                  <input type="text" id="hwNoteTitleInput" class="ipad-note-title-input" placeholder="Enter note title..." oninput="renameActiveHandwritingNotebook(this.value)" />
+                </div>
+
+                <div class="ipad-meta-controls">
+                  <select id="hwNoteFolderSelect" class="ipad-folder-select" onchange="changeActiveNotebookFolder(this.value)" title="Folder Category">
+                    <option value="Lecture">📁 Lecture</option>
+                    <option value="Reviewer">📁 Reviewer</option>
+                    <option value="Diagrams">📁 Diagrams</option>
+                    <option value="Formulas">📁 Formulas</option>
+                  </select>
+                  <span class="ipad-saved-stamp" id="hwLastEditedStamp">Saved</span>
+                  <button class="hw-chip-btn" onclick="exportCurrentHwPagePng()" title="Download this page as PNG">⬇ PNG</button>
+                </div>
+              </div>
+
+              <div class="hw-toolbar">
+                <div class="hw-tool-group">
+                  <button class="color-dot-btn active-tool" style="background:#0f172a;" title="Black Ink" onclick="setPenColor('#0f172a', this)"></button>
+                  <button class="color-dot-btn" style="background:#047857;" title="Emerald Ink" onclick="setPenColor('#047857', this)"></button>
+                  <button class="color-dot-btn" style="background:#1d4ed8;" title="Blue Ink" onclick="setPenColor('#1d4ed8', this)"></button>
+                  <button class="color-dot-btn" style="background:#dc2626;" title="Red Ink" onclick="setPenColor('#dc2626', this)"></button>
+                  <button class="color-dot-btn" style="background:#7c3aed;" title="Purple Ink" onclick="setPenColor('#7c3aed', this)"></button>
+                  <button class="hw-chip-btn" id="highlighterToolBtn" onclick="toggleHighlighter()" title="Highlighter Marker">🖍️ Highlight</button>
+                  <button class="hw-chip-btn" id="eraserToolBtn" onclick="toggleEraser()" title="Eraser">🧹 Eraser</button>
+                  <button class="hw-chip-btn" id="panToolBtn" onclick="togglePanMode()" title="Drag to move around when zoomed in">✋ Pan</button>
+                  <button class="hw-chip-btn" id="stylusOnlyBtn" onclick="toggleStylusOnly()" title="Palm Rejection: Only draw with stylus/pen; fingers pan">🖊️ Stylus Only</button>
+                </div>
+
+                <div class="hw-tool-group">
+                  <button class="hw-chip-btn size-btn" data-size="2.5" onclick="setPenSize(2.5, this)">Fine</button>
+                  <button class="hw-chip-btn size-btn active-tool" data-size="4.5" onclick="setPenSize(4.5, this)">Medium</button>
+                  <button class="hw-chip-btn size-btn" data-size="7.5" onclick="setPenSize(7.5, this)">Thick</button>
+                </div>
+
+                <div class="hw-tool-group">
+                  <button class="hw-chip-btn" id="zoomOutBtn" onclick="changeHandwritingZoom(-0.25)" disabled title="Zoom Out">🔍−</button>
+                  <button class="hw-chip-btn" id="zoomResetBtn" onclick="setHandwritingZoom(1)" title="Reset to 100%"><span class="hw-zoom-badge" id="hwZoomLabel">100%</span></button>
+                  <button class="hw-chip-btn" id="zoomInBtn" onclick="changeHandwritingZoom(0.25)" title="Zoom In (up to 250%)">🔍+</button>
+                </div>
+
+                <div class="hw-tool-group">
+                  <button class="hw-chip-btn" id="paperStyleBtn" onclick="cyclePaperStyle()" title="Switch Lined, Grid, or Blank paper">📏 Lined</button>
+                  <button class="hw-chip-btn" onclick="undoHandwritingStroke()">↶ Undo</button>
+                  <button class="hw-chip-btn" onclick="clearCurrentHandwritingPage()">🗑️ Clear</button>
+                  <label class="hw-chip-btn" style="cursor:pointer;" title="Import photo of handwritten paper">
+                    📷 Photo
+                    <input type="file" id="hwPhotoInput" accept="image/*" style="display:none;" onchange="importHandwritingPhoto(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="hw-canvas-viewport" id="hwCanvasViewport">
+                <div class="hw-canvas-shell paper-lined" id="hwCanvasShell">
+                  <canvas id="handwritingCanvas" width="1800" height="960"></canvas>
+                </div>
+              </div>
+
+              <div class="hw-page-bar">
+                <div class="hw-tool-group">
+                  <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="prevHwPageBtn" onclick="changeHandwritingPage(-1)">← Prev Page</button>
+                  <span class="card-counter-label" id="hwPageIndicator">Page 1 of 1</span>
+                  <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="nextHwPageBtn" onclick="changeHandwritingPage(1)">Next Page →</button>
+                </div>
+                <div class="hw-tool-group">
+                  <button class="btn-soft" style="padding:7px 13px; font-size:12px;" onclick="addHandwritingPage()">+ Add Page</button>
+                  <button class="hw-chip-btn" id="delHwPageBtn" onclick="deleteCurrentHandwritingPage()" style="display:none;">Delete Page</button>
+                </div>
+              </div>
+
+              <div id="hwStatusBanner" class="status-banner">🐸 Scanning your handwritten notes...</div>
+              <div id="hwErrorBanner" class="error-banner"></div>
+
+              <div class="hw-action-row">
+                <button class="btn-primary" style="flex:2; min-width:220px;" id="scanHwBtn" onclick="scanHandwritingToReviewer()">
+                  ✨ Scan Handwriting & Create Reviewer
+                </button>
+                <button class="btn-soft" style="flex:1; min-width:170px;" id="previewOcrBtn" onclick="previewHandwritingText()">
+                  🔍 Preview Scanned Text
+                </button>
+              </div>
+
+              <div class="hw-ocr-preview" id="hwOcrPreviewBox">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:13px; color:var(--green-deep);">Scanned Text (Edit if needed before creating reviewer):</strong>
+                  <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="createReviewerFromEditedHwText()">
+                    Create Reviewer from Text →
+                  </button>
+                </div>
+                <textarea id="hwScannedTextarea" class="notes-area" style="min-height:110px;"></textarea>
+              </div>
             </div>
-
-            <div class="hw-tool-group">
-              <button class="hw-chip-btn size-btn" data-size="2.5" onclick="setPenSize(2.5, this)">Fine</button>
-              <button class="hw-chip-btn size-btn active-tool" data-size="4.5" onclick="setPenSize(4.5, this)">Medium</button>
-              <button class="hw-chip-btn size-btn" data-size="7.5" onclick="setPenSize(7.5, this)">Thick</button>
-            </div>
-
-            <div class="hw-tool-group">
-              <button class="hw-chip-btn" id="zoomOutBtn" onclick="changeHandwritingZoom(-0.25)" disabled title="Zoom Out">🔍−</button>
-              <button class="hw-chip-btn" id="zoomResetBtn" onclick="setHandwritingZoom(1)" title="Reset to 100%"><span class="hw-zoom-badge" id="hwZoomLabel">100%</span></button>
-              <button class="hw-chip-btn" id="zoomInBtn" onclick="changeHandwritingZoom(0.25)" title="Zoom In (up to 250%)">🔍+</button>
-            </div>
-
-            <div class="hw-tool-group">
-              <button class="hw-chip-btn" id="paperStyleBtn" onclick="togglePaperStyle()">📏 Lined: On</button>
-              <button class="hw-chip-btn" onclick="undoHandwritingStroke()">↶ Undo</button>
-              <button class="hw-chip-btn" onclick="clearCurrentHandwritingPage()">🗑️ Clear</button>
-              <label class="hw-chip-btn" style="cursor:pointer;" title="Import photo of handwritten paper">
-                📷 Paper Photo
-                <input type="file" id="hwPhotoInput" accept="image/*" style="display:none;" onchange="importHandwritingPhoto(event)" />
-              </label>
-            </div>
-          </div>
-
-          <div class="hw-canvas-viewport" id="hwCanvasViewport">
-            <div class="hw-canvas-shell lined-paper" id="hwCanvasShell">
-              <canvas id="handwritingCanvas" width="1800" height="960"></canvas>
-            </div>
-          </div>
-
-          <div class="hw-page-bar">
-            <div class="hw-tool-group">
-              <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="prevHwPageBtn" onclick="changeHandwritingPage(-1)">← Prev Page</button>
-              <span class="card-counter-label" id="hwPageIndicator">Page 1 of 1</span>
-              <button class="btn-soft" style="padding:7px 12px; font-size:12px;" id="nextHwPageBtn" onclick="changeHandwritingPage(1)">Next Page →</button>
-            </div>
-            <div class="hw-tool-group">
-              <button class="btn-soft" style="padding:7px 13px; font-size:12px;" onclick="addHandwritingPage()">+ Add Page</button>
-              <button class="hw-chip-btn" id="delHwPageBtn" onclick="deleteCurrentHandwritingPage()" style="display:none;">Delete Page</button>
-            </div>
-          </div>
-
-          <div id="hwStatusBanner" class="status-banner">🐸 Scanning your handwritten notes...</div>
-          <div id="hwErrorBanner" class="error-banner"></div>
-
-          <div class="hw-action-row">
-            <button class="btn-primary" style="flex:2; min-width:220px;" id="scanHwBtn" onclick="scanHandwritingToReviewer()">
-              ✨ Scan Handwriting & Create Reviewer
-            </button>
-            <button class="btn-soft" style="flex:1; min-width:170px;" id="previewOcrBtn" onclick="previewHandwritingText()">
-              🔍 Preview Scanned Text
-            </button>
-          </div>
-
-          <div class="hw-ocr-preview" id="hwOcrPreviewBox">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
-              <strong style="font-size:13px; color:var(--green-deep);">Scanned Text (Edit if needed before creating reviewer):</strong>
-              <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="createReviewerFromEditedHwText()">
-                Create Reviewer from Text →
-              </button>
-            </div>
-            <textarea id="hwScannedTextarea" class="notes-area" style="min-height:110px;"></textarea>
           </div>
         </div>
       </section>
@@ -572,7 +656,9 @@
       nickname: 'mindmetrics_nickname',
       history: 'mindmetrics_history_v2',
       activeId: 'mindmetrics_active_id_v2',
-      hwPages: 'mindmetrics_handwriting_pages_v1'
+      legacyHwPages: 'mindmetrics_handwriting_pages_v1',
+      hwNotebooks: 'mindmetrics_hw_notebooks_v1',
+      activeHwId: 'mindmetrics_active_hw_id_v1'
     };
 
     let historyList = [];
@@ -594,23 +680,66 @@
     let spotlightVideoIdx = 0;
     let spotlightTopicName = '';
 
-    let hwPages = [{ dataUrl: null }];
+    /* IPAD NOTES NOTEBOOKS STATE + MIGRATION */
+    let hwNotebooks = [];
+    let activeHwNotebookId = null;
     try {
-      const savedHw = JSON.parse(localStorage.getItem(STORAGE_KEYS.hwPages) || '[{"dataUrl":null}]');
-      if (Array.isArray(savedHw) && savedHw.length > 0) hwPages = savedHw;
-    } catch (e) {}
+      const savedNotebooks = JSON.parse(localStorage.getItem(STORAGE_KEYS.hwNotebooks) || 'null');
+      if (Array.isArray(savedNotebooks) && savedNotebooks.length > 0) {
+        hwNotebooks = savedNotebooks;
+      } else {
+        const legacyPages = JSON.parse(localStorage.getItem(STORAGE_KEYS.legacyHwPages) || '[{"dataUrl":null}]');
+        hwNotebooks = [{
+          id: 'hw_' + Date.now(),
+          title: 'My Handwritten Notes',
+          folder: 'Lecture',
+          updatedAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          paperStyle: 'lined',
+          pages: Array.isArray(legacyPages) && legacyPages.length > 0 ? legacyPages : [{ dataUrl: null }]
+        }];
+      }
+      activeHwNotebookId = localStorage.getItem(STORAGE_KEYS.activeHwId) || hwNotebooks[0].id;
+    } catch (e) {
+      hwNotebooks = [{
+        id: 'hw_' + Date.now(),
+        title: 'Untitled Note',
+        folder: 'Lecture',
+        updatedAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        paperStyle: 'lined',
+        pages: [{ dataUrl: null }]
+      }];
+      activeHwNotebookId = hwNotebooks[0].id;
+    }
+
     let currentHwPageIdx = 0;
-    let hwUndoStacks = hwPages.map(() => []);
+    let hwUndoStacks = {};
+    let hwFolderFilter = 'All';
     let isDrawing = false;
     let penColor = '#0f172a';
     let penSize = 4.5;
+    let isHighlighter = false;
     let isEraser = false;
-    let isLinedPaper = true;
-
-    let hwZoom = 1;
     let isPanMode = false;
+    let isStylusOnly = false;
+    let hwZoom = 1;
     const HW_MIN_ZOOM = 1;
     const HW_MAX_ZOOM = 2.5;
+
+    function getActiveHwNotebook() {
+      let nb = hwNotebooks.find(n => n.id === activeHwNotebookId);
+      if (!nb) {
+        nb = hwNotebooks[0];
+        activeHwNotebookId = nb?.id || null;
+      }
+      return nb;
+    }
+
+    function persistHwNotebooks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.hwNotebooks, JSON.stringify(hwNotebooks));
+        if (activeHwNotebookId) localStorage.setItem(STORAGE_KEYS.activeHwId, activeHwNotebookId);
+      } catch (e) {}
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -743,7 +872,167 @@
       document.getElementById('fileLabel').textContent = file ? `Selected: ${file.name}` : 'Click to upload ANY study file';
     }
 
-    /* HANDWRITTEN NOTES SKETCHPAD & ZOOMABLE HD SCANNER */
+    /* IPAD NOTES ORGANIZER & CANVAS FUNCTIONS */
+    function toggleHwNotebooksSidebar() {
+      const shell = document.getElementById('ipadNotesShell');
+      const collapsed = shell.classList.toggle('sidebar-collapsed');
+      document.getElementById('toggleHwSidebarBtn').textContent = collapsed ? '☰ Show Notes' : '☰ Notes';
+    }
+
+    function setHwFolderFilter(folder, btn) {
+      hwFolderFilter = folder;
+      document.querySelectorAll('.ipad-folder-pill').forEach(b => b.classList.remove('active-folder'));
+      btn.classList.add('active-folder');
+      renderHandwritingNotebooksList();
+    }
+
+    function renderHandwritingNotebooksList() {
+      const container = document.getElementById('hwNotebooksList');
+      if (!container) return;
+      const query = (document.getElementById('hwNotebookSearch')?.value || '').trim().toLowerCase();
+
+      const filtered = hwNotebooks.filter(nb => {
+        const matchesFolder = hwFolderFilter === 'All' || (nb.folder || 'Lecture') === hwFolderFilter;
+        const matchesQuery = !query || (nb.title || 'Untitled Note').toLowerCase().includes(query);
+        return matchesFolder && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="saved-sub" style="padding:10px; text-align:center;">No notes found. Click <strong>+ New Note</strong> above!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(nb => {
+        const isActive = nb.id === activeHwNotebookId;
+        const pageCount = (nb.pages || []).length;
+        return `
+          <div class="ipad-note-card ${isActive ? 'active-notebook' : ''}" onclick="selectHandwritingNotebook('${nb.id}')">
+            <div class="ipad-note-card-header">
+              <div class="ipad-note-card-title">${escapeHtml(nb.title || 'Untitled Note')}</div>
+              <button class="ipad-note-del" title="Delete note" onclick="deleteHandwritingNotebook(event, '${nb.id}')">×</button>
+            </div>
+            <div class="ipad-note-card-meta">
+              <span class="ipad-note-tag">${escapeHtml(nb.folder || 'Lecture')}</span>
+              <span>${pageCount} pg • ${escapeHtml(nb.updatedAt || 'Today')}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function createNewHandwritingNotebook() {
+      saveCurrentHandwritingPage();
+      const defaultFolder = hwFolderFilter !== 'All' ? hwFolderFilter : 'Lecture';
+      const newNb = {
+        id: 'hw_' + Date.now(),
+        title: '',
+        folder: defaultFolder,
+        updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        paperStyle: 'lined',
+        pages: [{ dataUrl: null }]
+      };
+      hwNotebooks.unshift(newNb);
+      activeHwNotebookId = newNb.id;
+      currentHwPageIdx = 0;
+      persistHwNotebooks();
+      loadActiveNotebookIntoEditor();
+      renderHandwritingNotebooksList();
+
+      const titleInput = document.getElementById('hwNoteTitleInput');
+      if (titleInput) {
+        titleInput.focus();
+      }
+    }
+
+    function selectHandwritingNotebook(id) {
+      if (id === activeHwNotebookId) return;
+      saveCurrentHandwritingPage();
+      activeHwNotebookId = id;
+      currentHwPageIdx = 0;
+      persistHwNotebooks();
+      loadActiveNotebookIntoEditor();
+      renderHandwritingNotebooksList();
+    }
+
+    function deleteHandwritingNotebook(event, id) {
+      event.stopPropagation();
+      if (!confirm('Delete this handwritten notebook?')) return;
+      hwNotebooks = hwNotebooks.filter(n => n.id !== id);
+      delete hwUndoStacks[id];
+      if (hwNotebooks.length === 0) {
+        hwNotebooks.push({
+          id: 'hw_' + Date.now(),
+          title: 'Untitled Note',
+          folder: 'Lecture',
+          updatedAt: 'Today',
+          paperStyle: 'lined',
+          pages: [{ dataUrl: null }]
+        });
+      }
+      if (activeHwNotebookId === id) {
+        activeHwNotebookId = hwNotebooks[0].id;
+        currentHwPageIdx = 0;
+      }
+      persistHwNotebooks();
+      loadActiveNotebookIntoEditor();
+      renderHandwritingNotebooksList();
+    }
+
+    function renameActiveHandwritingNotebook(newTitle) {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      nb.title = newTitle;
+      nb.updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      persistHwNotebooks();
+      renderHandwritingNotebooksList();
+    }
+
+    function changeActiveNotebookFolder(folder) {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      nb.folder = folder;
+      persistHwNotebooks();
+      renderHandwritingNotebooksList();
+    }
+
+    function applyPaperStyleUI(style) {
+      const shell = document.getElementById('hwCanvasShell');
+      const btn = document.getElementById('paperStyleBtn');
+      if (!shell || !btn) return;
+      shell.classList.remove('paper-lined', 'paper-grid');
+      if (style === 'grid') {
+        shell.classList.add('paper-grid');
+        btn.textContent = '⊞ Grid';
+      } else if (style === 'blank') {
+        btn.textContent = '📄 Blank';
+      } else {
+        shell.classList.add('paper-lined');
+        btn.textContent = '📏 Lined';
+      }
+    }
+
+    function cyclePaperStyle() {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      const order = ['lined', 'grid', 'blank'];
+      const next = order[(order.indexOf(nb.paperStyle || 'lined') + 1) % order.length];
+      nb.paperStyle = next;
+      applyPaperStyleUI(next);
+      persistHwNotebooks();
+    }
+
+    function loadActiveNotebookIntoEditor() {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      if (!Array.isArray(nb.pages) || nb.pages.length === 0) nb.pages = [{ dataUrl: null }];
+      if (currentHwPageIdx >= nb.pages.length) currentHwPageIdx = 0;
+
+      document.getElementById('hwNoteTitleInput').value = nb.title || '';
+      document.getElementById('hwNoteFolderSelect').value = nb.folder || 'Lecture';
+      document.getElementById('hwLastEditedStamp').textContent = `Updated ${nb.updatedAt || 'Today'}`;
+      applyPaperStyleUI(nb.paperStyle || 'lined');
+      loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
     function setHandwritingZoom(nextZoom) {
       hwZoom = Math.min(HW_MAX_ZOOM, Math.max(HW_MIN_ZOOM, Math.round(nextZoom * 100) / 100));
       const shell = document.getElementById('hwCanvasShell');
@@ -763,12 +1052,45 @@
       setHandwritingZoom(hwZoom + delta);
     }
 
+    function clearToolModeButtons() {
+      document.getElementById('eraserToolBtn')?.classList.remove('active-tool');
+      document.getElementById('panToolBtn')?.classList.remove('active-tool');
+      document.getElementById('highlighterToolBtn')?.classList.remove('highlighter-active');
+      document.getElementById('handwritingCanvas')?.classList.remove('pan-cursor');
+    }
+
     function togglePanMode() {
       isPanMode = !isPanMode;
-      if (isPanMode) isEraser = false;
-      document.getElementById('panToolBtn')?.classList.toggle('active-tool', isPanMode);
-      document.getElementById('eraserToolBtn')?.classList.toggle('active-tool', isEraser);
-      document.getElementById('handwritingCanvas')?.classList.toggle('pan-cursor', isPanMode);
+      if (isPanMode) { isEraser = false; isHighlighter = false; }
+      clearToolModeButtons();
+      if (isPanMode) {
+        document.getElementById('panToolBtn')?.classList.add('active-tool');
+        document.getElementById('handwritingCanvas')?.classList.add('pan-cursor');
+      }
+    }
+
+    function toggleStylusOnly() {
+      isStylusOnly = !isStylusOnly;
+      document.getElementById('stylusOnlyBtn')?.classList.toggle('active-tool', isStylusOnly);
+    }
+
+    function toggleHighlighter() {
+      isHighlighter = !isHighlighter;
+      if (isHighlighter) { isEraser = false; isPanMode = false; }
+      clearToolModeButtons();
+      if (isHighlighter) {
+        document.getElementById('highlighterToolBtn')?.classList.add('highlighter-active');
+        document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
+      }
+    }
+
+    function pushHwUndoSnapshot(canvas) {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      const key = `${nb.id}_${currentHwPageIdx}`;
+      if (!hwUndoStacks[key]) hwUndoStacks[key] = [];
+      hwUndoStacks[key].push(canvas.toDataURL('image/png'));
+      if (hwUndoStacks[key].length > 15) hwUndoStacks[key].shift();
     }
 
     function initHandwritingCanvas() {
@@ -823,7 +1145,8 @@
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
 
-        if (isPanMode || e.button === 1) {
+        const touchShouldPan = isStylusOnly && e.pointerType === 'touch';
+        if (isPanMode || touchShouldPan || e.button === 1) {
           isPanning = true;
           panStartX = e.clientX;
           panStartY = e.clientY;
@@ -832,10 +1155,7 @@
           return;
         }
 
-        if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
-        hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
-        if (hwUndoStacks[currentHwPageIdx].length > 15) hwUndoStacks[currentHwPageIdx].shift();
-
+        pushHwUndoSnapshot(canvas);
         isDrawing = true;
         const pt = getCanvasPoint(e);
         ctx.beginPath();
@@ -853,10 +1173,17 @@
         e.preventDefault();
         const pt = getCanvasPoint(e);
         if (isEraser) {
+          ctx.globalAlpha = 1;
           ctx.globalCompositeOperation = 'destination-out';
           ctx.lineWidth = 44;
+        } else if (isHighlighter) {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 0.28;
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 28;
         } else {
           ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
           ctx.strokeStyle = penColor;
           ctx.lineWidth = penSize * 2;
         }
@@ -874,6 +1201,7 @@
         }
         if (!isDrawing) return;
         isDrawing = false;
+        ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         if (e?.pointerId !== undefined) {
           try { canvas.releasePointerCapture(e.pointerId); } catch {}
@@ -883,25 +1211,35 @@
 
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
+
       setHandwritingZoom(1);
-      loadHandwritingPageToCanvas(currentHwPageIdx);
+      renderHandwritingNotebooksList();
+      loadActiveNotebookIntoEditor();
     }
 
     function saveCurrentHandwritingPage() {
       const canvas = document.getElementById('handwritingCanvas');
-      if (!canvas) return;
-      hwPages[currentHwPageIdx].dataUrl = canvas.toDataURL('image/png');
-      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      const nb = getActiveHwNotebook();
+      if (!canvas || !nb) return;
+      if (!nb.pages[currentHwPageIdx]) nb.pages[currentHwPageIdx] = { dataUrl: null };
+      nb.pages[currentHwPageIdx].dataUrl = canvas.toDataURL('image/png');
+      nb.updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const stamp = document.getElementById('hwLastEditedStamp');
+      if (stamp) stamp.textContent = `Saved ${nb.updatedAt}`;
+      persistHwNotebooks();
+      renderHandwritingNotebooksList();
     }
 
     function loadHandwritingPageToCanvas(idx) {
       const canvas = document.getElementById('handwritingCanvas');
-      if (!canvas) return;
+      const nb = getActiveHwNotebook();
+      if (!canvas || !nb) return;
       const ctx = canvas.getContext('2d');
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const savedUrl = hwPages[idx]?.dataUrl;
+      const savedUrl = nb.pages[idx]?.dataUrl;
       if (savedUrl) {
         const img = new Image();
         img.onload = () => {
@@ -914,20 +1252,21 @@
     }
 
     function updateHandwritingPageUI() {
-      document.getElementById('hwPageIndicator').textContent = `Page ${currentHwPageIdx + 1} of ${hwPages.length}`;
+      const nb = getActiveHwNotebook();
+      const total = nb?.pages?.length || 1;
+      document.getElementById('hwPageIndicator').textContent = `Page ${currentHwPageIdx + 1} of ${total}`;
       document.getElementById('prevHwPageBtn').disabled = currentHwPageIdx === 0;
-      document.getElementById('nextHwPageBtn').disabled = currentHwPageIdx >= hwPages.length - 1;
-      document.getElementById('delHwPageBtn').style.display = hwPages.length > 1 ? 'inline-block' : 'none';
+      document.getElementById('nextHwPageBtn').disabled = currentHwPageIdx >= total - 1;
+      document.getElementById('delHwPageBtn').style.display = total > 1 ? 'inline-block' : 'none';
     }
 
     function setPenColor(color, btn) {
       isEraser = false;
       isPanMode = false;
+      isHighlighter = false;
       penColor = color;
+      clearToolModeButtons();
       document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
-      document.getElementById('eraserToolBtn')?.classList.remove('active-tool');
-      document.getElementById('panToolBtn')?.classList.remove('active-tool');
-      document.getElementById('handwritingCanvas')?.classList.remove('pan-cursor');
       btn.classList.add('active-tool');
     }
 
@@ -939,61 +1278,86 @@
 
     function toggleEraser() {
       isEraser = !isEraser;
-      if (isEraser) isPanMode = false;
-      document.getElementById('eraserToolBtn')?.classList.toggle('active-tool', isEraser);
-      document.getElementById('panToolBtn')?.classList.remove('active-tool');
-      document.getElementById('handwritingCanvas')?.classList.remove('pan-cursor');
-      if (isEraser) document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
-    }
-
-    function togglePaperStyle() {
-      isLinedPaper = !isLinedPaper;
-      document.getElementById('hwCanvasShell').classList.toggle('lined-paper', isLinedPaper);
-      document.getElementById('paperStyleBtn').textContent = isLinedPaper ? '📏 Lined: On' : '📄 Lined: Off';
+      if (isEraser) { isPanMode = false; isHighlighter = false; }
+      clearToolModeButtons();
+      if (isEraser) {
+        document.getElementById('eraserToolBtn')?.classList.add('active-tool');
+        document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active-tool'));
+      }
     }
 
     function undoHandwritingStroke() {
-      const stack = hwUndoStacks[currentHwPageIdx];
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
+      const key = `${nb.id}_${currentHwPageIdx}`;
+      const stack = hwUndoStacks[key];
       if (!stack || stack.length === 0) return;
-      hwPages[currentHwPageIdx].dataUrl = stack.pop();
-      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      nb.pages[currentHwPageIdx].dataUrl = stack.pop();
+      persistHwNotebooks();
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
     function clearCurrentHandwritingPage() {
       if (!confirm('Clear everything drawn on this page?')) return;
       const canvas = document.getElementById('handwritingCanvas');
-      if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
-      hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
+      const nb = getActiveHwNotebook();
+      if (!canvas || !nb) return;
+      pushHwUndoSnapshot(canvas);
       canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      hwPages[currentHwPageIdx].dataUrl = null;
-      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      nb.pages[currentHwPageIdx].dataUrl = null;
+      persistHwNotebooks();
     }
 
     function changeHandwritingPage(delta) {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
       saveCurrentHandwritingPage();
       const nextIdx = currentHwPageIdx + delta;
-      if (nextIdx < 0 || nextIdx >= hwPages.length) return;
+      if (nextIdx < 0 || nextIdx >= nb.pages.length) return;
       currentHwPageIdx = nextIdx;
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
     function addHandwritingPage() {
+      const nb = getActiveHwNotebook();
+      if (!nb) return;
       saveCurrentHandwritingPage();
-      hwPages.push({ dataUrl: null });
-      hwUndoStacks.push([]);
-      currentHwPageIdx = hwPages.length - 1;
-      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      nb.pages.push({ dataUrl: null });
+      currentHwPageIdx = nb.pages.length - 1;
+      persistHwNotebooks();
+      renderHandwritingNotebooksList();
       loadHandwritingPageToCanvas(currentHwPageIdx);
     }
 
     function deleteCurrentHandwritingPage() {
-      if (hwPages.length <= 1 || !confirm('Delete this handwritten page?')) return;
-      hwPages.splice(currentHwPageIdx, 1);
-      hwUndoStacks.splice(currentHwPageIdx, 1);
-      if (currentHwPageIdx >= hwPages.length) currentHwPageIdx = hwPages.length - 1;
-      try { localStorage.setItem(STORAGE_KEYS.hwPages, JSON.stringify(hwPages)); } catch {}
+      const nb = getActiveHwNotebook();
+      if (!nb || nb.pages.length <= 1 || !confirm('Delete this handwritten page?')) return;
+      nb.pages.splice(currentHwPageIdx, 1);
+      if (currentHwPageIdx >= nb.pages.length) currentHwPageIdx = nb.pages.length - 1;
+      persistHwNotebooks();
+      renderHandwritingNotebooksList();
       loadHandwritingPageToCanvas(currentHwPageIdx);
+    }
+
+    function exportCurrentHwPagePng() {
+      saveCurrentHandwritingPage();
+      const canvas = document.getElementById('handwritingCanvas');
+      const nb = getActiveHwNotebook();
+      if (!canvas || !nb) return;
+
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+
+      const safeTitle = (nb.title || 'MindMetrics_Note').replace(/[^a-z0-9_-]+/gi, '_');
+      const link = document.createElement('a');
+      link.download = `${safeTitle}_Page${currentHwPageIdx + 1}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
     }
 
     function importHandwritingPhoto(event) {
@@ -1005,8 +1369,7 @@
         img.onload = () => {
           const canvas = document.getElementById('handwritingCanvas');
           const ctx = canvas.getContext('2d');
-          if (!hwUndoStacks[currentHwPageIdx]) hwUndoStacks[currentHwPageIdx] = [];
-          hwUndoStacks[currentHwPageIdx].push(canvas.toDataURL('image/png'));
+          pushHwUndoSnapshot(canvas);
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
           const w = img.width * scale;
@@ -1022,7 +1385,8 @@
 
     async function buildCombinedHandwritingDataUrl() {
       saveCurrentHandwritingPage();
-      const validUrls = hwPages.map(p => p.dataUrl).filter(Boolean);
+      const nb = getActiveHwNotebook();
+      const validUrls = (nb?.pages || []).map(p => p.dataUrl).filter(Boolean);
       if (validUrls.length === 0) return null;
 
       const imgs = (await Promise.all(
@@ -1065,7 +1429,9 @@
 
     function buildOfflineReviewerFromText(rawText, sourceLabel = 'Handwritten Notes') {
       const cleanLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 2);
-      const titleCandidate = cleanLines[0] ? cleanLines[0].slice(0, 52) : `${sourceLabel} (${new Date().toLocaleDateString()})`;
+      const titleCandidate = sourceLabel && sourceLabel !== 'Handwritten Notes'
+        ? sourceLabel
+        : (cleanLines[0] ? cleanLines[0].slice(0, 52) : `Handwritten Notes (${new Date().toLocaleDateString()})`);
       const summary = cleanLines.length > 0
         ? cleanLines.slice(0, 4).join(' ')
         : 'Scanned handwritten notes saved offline. Connect to the internet anytime to load AI topic videos and quizzes.';
@@ -1137,6 +1503,8 @@
       const scanBtn = document.getElementById('scanHwBtn');
       const status = document.getElementById('hwStatusBanner');
       const errBox = document.getElementById('hwErrorBanner');
+      const nb = getActiveHwNotebook();
+      const customNoteTitle = (nb?.title || '').trim();
 
       scanBtn.disabled = true;
       status.style.display = 'block';
@@ -1148,7 +1516,7 @@
           const textToUse = extractedText || (await runOfflineBrowserOcr(fullDataUrl));
           if (!textToUse) throw new Error('Could not read text clearly offline. Write larger or click "Preview Scanned Text" to edit manually.');
 
-          const offlineKit = buildOfflineReviewerFromText(textToUse, 'Handwritten Notes');
+          const offlineKit = buildOfflineReviewerFromText(textToUse, customNoteTitle || 'Handwritten Notes');
           historyList.unshift(offlineKit);
           historyList = historyList.slice(0, 20);
           activeKitId = offlineKit.id;
@@ -1168,8 +1536,8 @@
             mimeType: base64Png ? 'image/png' : null,
             data: base64Png || null,
             extractedText: extractedText || '',
-            fileName: 'Handwritten Notes',
-            notes: 'These are handwritten student study notes. Accurately transcribe all handwritten text and diagrams, then build a structured reviewer, key concepts, topic videos, and flashcards.'
+            fileName: customNoteTitle || 'Handwritten Notes',
+            notes: `Notebook Title: ${customNoteTitle || 'Handwritten Study Notes'}. These are handwritten student study notes. Accurately transcribe all handwritten text and diagrams, then build a structured reviewer, key concepts, topic videos, and flashcards.`
           })
         });
 
@@ -1183,7 +1551,7 @@
         const newEntry = {
           id: 'kit_' + Date.now(),
           createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          title: data.title || 'Handwritten Study Notes',
+          title: customNoteTitle || data.title || 'Handwritten Study Notes',
           summary: data.summary || '',
           keyPoints: data.keyPoints || [],
           studyNotesContext: data.studyNotesContext || extractedText || '',
@@ -1196,6 +1564,13 @@
           lastQuiz: [],
           todos: rawObjectives.map(text => ({ text, done: false }))
         };
+
+        if (nb && !customNoteTitle && data.title) {
+          nb.title = data.title;
+          persistHwNotebooks();
+          loadActiveNotebookIntoEditor();
+          renderHandwritingNotebooksList();
+        }
 
         historyList.unshift(newEntry);
         historyList = historyList.slice(0, 20);
