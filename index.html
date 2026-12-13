@@ -472,46 +472,56 @@
       margin-top: 1px;
     }
 
-    .kp-yt-link {
+    .kp-yt-btn {
       flex-shrink: 0;
       font-size: 11.5px;
       font-weight: 700;
       color: var(--green-deep);
       background: var(--green-soft);
       border: 1px solid #a7f3d0;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
       transition: 0.15s;
       white-space: nowrap;
     }
-    .kp-yt-link:hover {
+    .kp-yt-btn:hover {
       background: #d1fae5;
       transform: translateY(-1px);
     }
 
-    /* YOUTUBE VIDEO EXPLANATIONS SECTION */
+    /* Inline Concept Spotlight Player */
+    .concept-spotlight-box {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(145deg, #f0fdf4, #ecfdf5);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    /* EMBEDDED YOUTUBE VIDEO EXPLANATIONS SECTION */
     .video-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+      gap: 16px;
       margin-bottom: 18px;
     }
 
     .video-topic-card {
       background: linear-gradient(145deg, #f8fcfa 0%, #ecfdf5 100%);
       border: 1px solid #a7f3d0;
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 11px;
       transition: 0.18s;
     }
 
     .video-topic-card:hover {
-      transform: translateY(-2px);
       box-shadow: 0 8px 22px rgba(16, 185, 129, 0.14);
     }
 
@@ -520,7 +530,7 @@
       font-weight: 800;
       color: var(--green-deep);
       background: #d1fae5;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       display: inline-block;
       margin-bottom: 6px;
@@ -530,15 +540,63 @@
       font-size: 14px;
       font-weight: 800;
       color: var(--text-dark);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       line-height: 1.35;
     }
 
     .video-card-reason {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       line-height: 1.45;
     }
+
+    .video-embed-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #064e3b;
+      border: 1px solid #6ee7b7;
+    }
+
+    .video-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .video-alt-btn {
+      background: #ffffff;
+      color: var(--green-deep);
+      border: 1px solid #a7f3d0;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .video-alt-btn:hover { background: #d1fae5; }
+
+    .video-ext-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .video-ext-link:hover { color: var(--green-deep); text-decoration: underline; }
 
     .pin-video-box {
       background: var(--bg-canvas);
@@ -1267,25 +1325,28 @@
 
             <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Key Concepts & Takeaways</h3>
             <div class="keypoints-list" id="keypointsList"></div>
+
+            <!-- Inline Video Player when clicking Watch on a Key Concept -->
+            <div class="concept-spotlight-box" id="conceptSpotlightBox"></div>
           </div>
 
-          <!-- YouTube Video Explanations by Topic Card -->
+          <!-- Embedded YouTube Video Explanations by Topic Card -->
           <div class="panel-card">
             <div class="panel-header">
               <h2 class="panel-title">🎥 Video Explanations by Topic</h2>
               <div style="display:flex; gap:8px; align-items:center;">
-                <span class="pill-badge">🐸 Visual Guides</span>
+                <span class="pill-badge">🐸 Plays Here</span>
                 <button class="btn-soft" style="padding:6px 12px; font-size:11.5px;" id="refreshVideosBtn" onclick="generateLessonVideos()">↻ Refresh Topics</button>
               </div>
             </div>
 
-            <div id="videoLoadingBanner" class="status-banner">🐸 Finding the best topic explanations to watch on YouTube...</div>
+            <div id="videoLoadingBanner" class="status-banner">🐸 Loading playable topic videos right inside your lesson...</div>
             <div id="videoTopicGrid" class="video-grid"></div>
 
-            <!-- Pin & Watch YouTube Video Directly Inside Lesson -->
+            <!-- Pin Any Custom YouTube Video -->
             <div class="pin-video-box">
               <div style="font-size:12.5px; font-weight:700; color:var(--green-deep); margin-bottom:8px;">
-                📌 Pin a YouTube Video to Watch Right Here:
+                📌 Have another YouTube link? Paste it to pin & play here:
               </div>
               <div class="pin-video-row">
                 <input
@@ -1451,7 +1512,7 @@
             <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell MindMetrics what to focus on..."></textarea>
           </div>
 
-          <div id="uploadStatusBanner" class="status-banner">🐸 Scanning your file and preparing your Study Reviewer...</div>
+          <div id="uploadStatusBanner" class="status-banner">🐸 Scanning your file, finding topic videos, and preparing your Study Reviewer...</div>
           <div id="uploadErrorBanner" class="error-banner"></div>
 
           <button id="generateBtn" class="btn-primary" style="width:100%;" onclick="generateStudyKit()">Create Reviewer & Open Lesson</button>
@@ -1544,6 +1605,9 @@
     let currentQuizDiff = 'Medium';
     let quizSubmitted = false;
     let userQuizSelections = {};
+    let spotlightVideoIds = [];
+    let spotlightVideoIdx = 0;
+    let spotlightTopicName = '';
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1551,6 +1615,11 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeVideoId(id) {
+      const clean = String(id || '').trim();
+      return /^[a-zA-Z0-9_-]{11}$/.test(clean) ? clean : '';
     }
 
     function getActiveKit() {
@@ -1704,28 +1773,31 @@
       document.getElementById('activeLessonBadge').textContent = `🐸 Lesson: ${kit.title || 'Untitled'}`;
       document.getElementById('reviewerEmptyState').style.display = 'none';
       document.getElementById('reviewerContentWrap').style.display = 'block';
+      document.getElementById('conceptSpotlightBox').style.display = 'none';
 
       document.getElementById('reviewerTitle').textContent = kit.title || 'Study Reviewer';
       document.getElementById('reviewerSummary').textContent = kit.summary || '';
       const kpList = document.getElementById('keypointsList');
-      kpList.innerHTML = (kit.keyPoints || []).map((pt, idx) => {
-        const ytQuery = encodeURIComponent(`${kit.title || ''} ${pt.split(':')[0]} explained`);
-        return `
-          <div class="keypoint-item">
-            <div class="keypoint-left">
-              <div class="kp-num">${idx + 1}</div>
-              <div>${escapeHtml(pt)}</div>
-            </div>
-            <a class="kp-yt-link" href="https://www.youtube.com/results?search_query=${ytQuery}" target="_blank" rel="noopener noreferrer" title="Search YouTube explanation for this concept">
-              ▶ Video
-            </a>
+      kpList.innerHTML = (kit.keyPoints || []).map((pt, idx) => `
+        <div class="keypoint-item">
+          <div class="keypoint-left">
+            <div class="kp-num">${idx + 1}</div>
+            <div>${escapeHtml(pt)}</div>
           </div>
-        `;
-      }).join('');
+          <button class="kp-yt-btn" onclick="watchKeyConcept(${idx})" title="Play a video explaining this concept right here">
+            ▶ Watch
+          </button>
+        </div>
+      `).join('');
 
       renderVideoExplanations(kit);
       renderPinnedVideos(kit);
       renderQaMessages(kit);
+
+      // Automatically upgrade older saved lessons that didn't have embedded videoIds yet
+      if (Array.isArray(kit.videos) && kit.videos.length > 0 && !kit.videos.some(v => sanitizeVideoId(v.videoId))) {
+        generateLessonVideos();
+      }
 
       currentFlashcardDiff = kit.activeFlashcardDiff || 'Medium';
       currentCardIndex = 0;
@@ -1743,7 +1815,82 @@
       renderTodoSidebar(kit);
     }
 
-    /* ================= YOUTUBE VIDEO EXPLANATIONS & PINNED PLAYER ================= */
+    /* ================= INLINE KEY CONCEPT VIDEO SPOTLIGHT ================= */
+    async function watchKeyConcept(ptIdx) {
+      const kit = getActiveKit();
+      if (!kit || !kit.keyPoints?.[ptIdx]) return;
+
+      const rawConcept = kit.keyPoints[ptIdx];
+      const topicShort = rawConcept.split(':')[0].slice(0, 75);
+      spotlightTopicName = topicShort;
+
+      const box = document.getElementById('conceptSpotlightBox');
+      box.style.display = 'block';
+      box.innerHTML = `<div style="font-size:13px; font-weight:700; color:var(--green-deep);">🐸 Loading video explanation for "${escapeHtml(topicShort)}"...</div>`;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'single_video',
+            topic: topicShort,
+            lessonTitle: kit.title || ''
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not load video.');
+
+        spotlightVideoIds = (data.videoIds || []).map(sanitizeVideoId).filter(Boolean);
+        spotlightVideoIdx = 0;
+        renderConceptSpotlight();
+      } catch (err) {
+        box.innerHTML = `<div style="font-size:13px; color:#991b1b; font-weight:600;">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderConceptSpotlight() {
+      const box = document.getElementById('conceptSpotlightBox');
+      const vid = spotlightVideoIds[spotlightVideoIdx];
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(spotlightTopicName + ' explained')}`;
+
+      if (!vid) {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span style="font-size:13px; font-weight:700; color:var(--green-deep);">🐸 Topic: ${escapeHtml(spotlightTopicName)}</span>
+            <a class="btn-soft" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:800; color:var(--green-deep);">🐸 Concept Video: ${escapeHtml(spotlightTopicName)}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            ${spotlightVideoIds.length > 1 ? `<button class="video-alt-btn" onclick="cycleSpotlightVideo()">↻ Next Video (${spotlightVideoIdx + 1}/${spotlightVideoIds.length})</button>` : ''}
+            <button class="video-alt-btn" onclick="document.getElementById('conceptSpotlightBox').style.display='none'">Close ×</button>
+          </div>
+        </div>
+        <div class="video-embed-wrap" style="max-width:620px; margin:0 auto;">
+          <iframe
+            src="https://www.youtube.com/embed/${vid}?rel=0"
+            title="${escapeHtml(spotlightTopicName)}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      `;
+    }
+
+    function cycleSpotlightVideo() {
+      if (spotlightVideoIds.length <= 1) return;
+      spotlightVideoIdx = (spotlightVideoIdx + 1) % spotlightVideoIds.length;
+      renderConceptSpotlight();
+    }
+
+    /* ================= EMBEDDED YOUTUBE VIDEO EXPLANATIONS BY TOPIC ================= */
     function renderVideoExplanations(kit) {
       const grid = document.getElementById('videoTopicGrid');
       const videos = kit.videos || [];
@@ -1751,29 +1898,65 @@
       if (videos.length === 0) {
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align:center; padding:18px; background:var(--green-soft); border-radius:14px; border:1px dashed #6ee7b7;">
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">No topic video guides generated for this lesson yet.</p>
-            <button class="btn-primary" style="padding:9px 16px; font-size:12.5px;" onclick="generateLessonVideos()">Generate Topic Videos 🐸</button>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">No topic video players loaded for this lesson yet.</p>
+            <button class="btn-primary" style="padding:9px 16px; font-size:12.5px;" onclick="generateLessonVideos()">Load Topic Videos 🐸</button>
           </div>
         `;
         return;
       }
 
-      grid.innerHTML = videos.map(v => {
+      grid.innerHTML = videos.map((v, idx) => {
+        const validList = (v.videoIds || (v.videoId ? [v.videoId] : [])).map(sanitizeVideoId).filter(Boolean);
+        const currentPos = (v.activeIndex || 0) % (validList.length || 1);
+        const activeVid = validList[currentPos] || sanitizeVideoId(v.videoId);
         const queryStr = v.searchQuery || `${kit.title || ''} ${v.topic || ''} explained`;
-        const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryStr)}`;
+        const ytFallbackUrl = activeVid
+          ? `https://www.youtube.com/watch?v=${activeVid}`
+          : `https://www.youtube.com/results?search_query=${encodeURIComponent(queryStr)}`;
+
+        const playerHtml = activeVid
+          ? `<div class="video-embed-wrap">
+               <iframe
+                 src="https://www.youtube.com/embed/${activeVid}?rel=0"
+                 title="${escapeHtml(v.title || v.topic || 'Topic Video')}"
+                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                 allowfullscreen
+               ></iframe>
+             </div>`
+          : `<a class="btn-soft" href="${ytFallbackUrl}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`;
+
+        const switchBtn = validList.length > 1
+          ? `<button class="video-alt-btn" onclick="switchTopicVideoVariant(${idx})">↻ Try Another Video (${currentPos + 1}/${validList.length})</button>`
+          : `<span></span>`;
+
         return `
           <div class="video-topic-card">
             <div>
-              <span class="video-topic-tag">🐸 ${escapeHtml(v.topic || 'Concept')}</span>
-              <div class="video-card-title">${escapeHtml(v.title || 'Concept Tutorial')}</div>
-              <div class="video-card-reason">${escapeHtml(v.reason || 'Watch a clear visual breakdown of this concept.')}</div>
+              <span class="video-topic-tag">🐸 ${escapeHtml(v.topic || 'Topic')}</span>
+              <div class="video-card-title">${escapeHtml(v.title || 'Topic Explanation')}</div>
+              <div class="video-card-reason">${escapeHtml(v.reason || 'Visual explanation matching this lesson topic.')}</div>
             </div>
-            <a class="btn-soft" href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer">
-              ▶ Watch on YouTube
-            </a>
+            ${playerHtml}
+            <div class="video-card-actions">
+              ${switchBtn}
+              <a class="video-ext-link" href="${ytFallbackUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function switchTopicVideoVariant(topicIdx) {
+      const kit = getActiveKit();
+      if (!kit || !kit.videos?.[topicIdx]) return;
+      const item = kit.videos[topicIdx];
+      const list = (item.videoIds || []).map(sanitizeVideoId).filter(Boolean);
+      if (list.length <= 1) return;
+
+      item.activeIndex = ((item.activeIndex || 0) + 1) % list.length;
+      item.videoId = list[item.activeIndex];
+      persistHistory();
+      renderVideoExplanations(kit);
     }
 
     async function generateLessonVideos() {
@@ -1797,7 +1980,7 @@
         });
 
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Could not generate video topics.');
+        if (!response.ok) throw new Error(data.error || 'Could not load topic videos.');
 
         kit.videos = data.videos || [];
         persistHistory();
@@ -1856,7 +2039,7 @@
 
     function renderPinnedVideos(kit) {
       const container = document.getElementById('pinnedVideosContainer');
-      const pinned = kit.pinnedVideos || [];
+      const pinned = (kit.pinnedVideos || []).map(sanitizeVideoId).filter(Boolean);
       if (pinned.length === 0) {
         container.innerHTML = '';
         return;
@@ -1866,14 +2049,14 @@
         <div class="pinned-video-item">
           <iframe
             class="pinned-video-frame"
-            src="https://www.youtube.com/embed/${escapeHtml(vid)}"
+            src="https://www.youtube.com/embed/${vid}?rel=0"
             title="Pinned Study Video ${idx + 1}"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen
           ></iframe>
           <div class="pinned-video-bar">
             <span>🐸 Pinned Video #${idx + 1}</span>
-            <button class="delete-history-btn" title="Remove video" onclick="removePinnedVideo('${escapeHtml(vid)}')">Remove ×</button>
+            <button class="delete-history-btn" title="Remove video" onclick="removePinnedVideo('${vid}')">Remove ×</button>
           </div>
         </div>
       `).join('');
