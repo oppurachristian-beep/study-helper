@@ -2,6 +2,32 @@ export const config = {
   maxDuration: 60
 };
 
+async function findYoutubeVideoIds(query) {
+  try {
+    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    const resp = await fetch(url, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9'
+      }
+    });
+    if (!resp.ok) return [];
+    const html = await resp.text();
+    const matches = [...html.matchAll(/"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"/g)];
+    const uniqueIds = [];
+    for (const m of matches) {
+      if (!uniqueIds.includes(m[1])) {
+        uniqueIds.push(m[1]);
+      }
+      if (uniqueIds.length >= 3) break;
+    }
+    return uniqueIds;
+  } catch {
+    return [];
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -20,11 +46,30 @@ export default async function handler(req, res) {
     fileName,
     notes,
     lessonContext,
+    topic,
+    lessonTitle,
     difficulty = 'Medium',
     questionCount = 5,
     question,
     chatHistory = []
   } = req.body || {};
+
+  // Fast direct lookup when clicking "Watch" on a specific Key Concept
+  if (action === 'single_video') {
+    if (!topic) {
+      return res.status(400).json({ error: 'Missing topic to search.' });
+    }
+    const cleanTopic = String(topic).slice(0, 120);
+    const cleanTitle = String(lessonTitle || '').slice(0, 80);
+    const searchQuery = `${cleanTitle} ${cleanTopic} explained`.trim();
+    const videoIds = await findYoutubeVideoIds(searchQuery);
+    return res.status(200).json({
+      topic: cleanTopic,
+      searchQuery,
+      videoId: videoIds[0] || null,
+      videoIds
+    });
+  }
 
   const parts = [];
 
@@ -67,17 +112,17 @@ Return ONLY raw valid JSON with this exact structure:
     });
   } else if (action === 'videos') {
     parts.push({
-      text: `Based on the lesson material above, identify 3 to 4 core concepts or subtopics that benefit most from a visual YouTube explanation.
-For each topic, provide a helpful tutorial title to look for, a 1-sentence summary of what the video will clarify, and a clean YouTube search query.
+      text: `Based on the lesson material above, identify 3 to 4 core topics or concepts that benefit most from a visual video explanation.
+For each topic, provide the exact topic name, a clear title describing what the video explains, a 1-sentence reason why it helps, and a focused YouTube search query matching that exact topic.
 
 Return ONLY raw valid JSON with this exact structure:
 {
   "videos": [
     {
-      "topic": "Short concept name",
-      "title": "Suggested tutorial title (e.g., Concept Name Explained Simply)",
-      "reason": "1-sentence description of what this video helps clarify",
-      "searchQuery": "concise youtube search query ending with explained or tutorial"
+      "topic": "Exact topic name from the lesson",
+      "title": "Topic Name Explained",
+      "reason": "1-sentence description of what this video clarifies",
+      "searchQuery": "exact topic name explained tutorial"
     }
   ]
 }`
@@ -126,7 +171,7 @@ Generate exactly ${safeCount} questions where answerIndex is 0, 1, 2, or 3.`
       return res.status(400).json({ error: 'No readable content was found in the uploaded file or notes.' });
     }
     parts.push({
-      text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 to 4 YouTube concept video guides, and 3 actionable study objectives.
+      text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 to 4 topic video guides matching the exact concepts in the lesson, and 3 actionable study objectives.
 Return ONLY raw valid JSON with this exact structure:
 {
   "title": "Short topic title",
@@ -135,10 +180,10 @@ Return ONLY raw valid JSON with this exact structure:
   "studyNotesContext": "A detailed, well-organized set of study notes capturing all important facts, definitions, formulas, and examples from the source material so the student can ask follow-up questions later.",
   "videos": [
     {
-      "topic": "Core Concept 1",
-      "title": "Suggested YouTube tutorial title",
-      "reason": "What this video explains about the concept",
-      "searchQuery": "concise youtube search query explained"
+      "topic": "Exact Topic 1 from lesson",
+      "title": "Topic 1 Explained",
+      "reason": "What this video explains about this exact topic",
+      "searchQuery": "exact topic 1 lesson subject explained"
     }
   ],
   "flashcards": [
@@ -150,7 +195,7 @@ Return ONLY raw valid JSON with this exact structure:
     "Pass a Practice Quiz on this topic"
   ]
 }
-Create 6 to 8 flashcards and 3 to 4 video guides.`
+Create 6 to 8 flashcards and 3 to 4 topic video guides.`
     });
   }
 
@@ -178,6 +223,23 @@ Create 6 to 8 flashcards and 3 to 4 video guides.`
     aiText = aiText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
 
     const parsedData = JSON.parse(aiText);
+
+    // Fetch real playable YouTube video IDs for each topic so they embed directly in the site
+    if (Array.isArray(parsedData.videos)) {
+      parsedData.videos = await Promise.all(
+        parsedData.videos.map(async v => {
+          const query = v.searchQuery || `${v.topic || ''} explained`;
+          const videoIds = await findYoutubeVideoIds(query);
+          return {
+            ...v,
+            videoId: videoIds[0] || null,
+            videoIds,
+            activeIndex: 0
+          };
+        })
+      );
+    }
+
     return res.status(200).json(parsedData);
   } catch (error) {
     return res.status(500).json({ error: 'Server error: ' + error.message });
