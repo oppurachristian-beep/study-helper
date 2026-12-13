@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   }
 
   parts.push({
-    text: `You are a helpful study tutor. Analyze the provided material and create a clear reviewer and flashcards.
+    text: `You are an expert study tutor. Analyze the provided study material and create a complete reviewer, flashcards, and a multiple-choice quiz.
 Return ONLY valid JSON with this exact structure:
 {
   "title": "Short topic title",
@@ -28,9 +28,16 @@ Return ONLY valid JSON with this exact structure:
   "keyPoints": ["Key concept 1", "Key concept 2", "Key concept 3", "Key concept 4"],
   "flashcards": [
     { "question": "Question 1", "answer": "Answer 1" }
+  ],
+  "quiz": [
+    {
+      "question": "Multiple choice question 1?",
+      "options": ["Choice A", "Choice B", "Choice C", "Choice D"],
+      "answerIndex": 0
+    }
   ]
 }
-Create 6 to 10 helpful flashcards covering the most important definitions, formulas, or facts.`
+Create 6 to 8 flashcards and 4 multiple-choice quiz questions (where answerIndex is 0, 1, 2, or 3).`
   });
 
   try {

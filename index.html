@@ -3,102 +3,1237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Study Reviewer</title>
+  <title>Luminary — AI Study Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --purple: #6d28d9;
+      --purple-main: #7c3aed;
+      --purple-light: #ede9fe;
+      --purple-mid: #c4b5fd;
+      --purple-soft: #f5f3ff;
+      --bg-canvas: #f8f9fc;
+      --surface: #ffffff;
+      --text-dark: #111827;
+      --text-muted: #6b7280;
+      --border: #eef0f6;
+      --shadow-sm: 0 4px 20px rgba(17, 24, 39, 0.035);
+      --shadow-md: 0 10px 30px rgba(109, 40, 217, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 20px;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-dark);
+      min-height: 100vh;
     }
-    .container { max-width: 680px; margin: 0 auto; }
-    h1 { text-align: center; color: #1e3a8a; margin-bottom: 6px; }
-    .subtitle { text-align: center; color: #475569; margin-top: 0; margin-bottom: 24px; }
-    .box {
-      background: #ffffff;
-      padding: 20px;
+
+    /* 3-Column App Shell */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr 290px;
+      min-height: 100vh;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar-left {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+      padding-left: 6px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      display: grid;
+      place-items: center;
+      color: white;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.3);
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      color: var(--purple-main);
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin: 22px 0 12px 10px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--purple-soft);
+      color: var(--purple-main);
+    }
+
+    .nav-item.active {
+      color: var(--purple-main);
+      background: var(--purple-soft);
+    }
+
+    .saved-list {
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-dark);
+      transition: background 0.15s;
+    }
+
+    .saved-item:hover { background: #f3f4f6; }
+
+    .saved-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      color: var(--purple-main);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .saved-meta { overflow: hidden; }
+    .saved-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* CENTER MAIN CONTENT */
+    .main-center {
+      padding: 24px 28px;
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-box {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      margin-bottom: 20px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
-    label { display: block; font-weight: 600; margin-bottom: 8px; }
-    input[type="file"], textarea {
+
+    .search-box input {
+      border: none;
+      outline: none;
       width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-      margin-bottom: 16px;
+      font-size: 14px;
       font-family: inherit;
+      color: var(--text-dark);
     }
-    button {
-      width: 100%;
-      padding: 14px;
-      background: #2563eb;
+
+    .filter-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: #4b5563;
+      box-shadow: var(--shadow-sm);
+      transition: 0.15s;
+    }
+
+    .filter-btn:hover { border-color: var(--purple-mid); color: var(--purple-main); }
+
+    /* Purple Hero Banner */
+    .hero-banner {
+      background: linear-gradient(125deg, #6d28d9 0%, #7c3aed 55%, #8b5cf6 100%);
+      border-radius: 22px;
+      padding: 28px 32px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      max-width: 420px;
+      margin-bottom: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-dark-pill {
+      background: #111827;
       color: white;
       border: none;
-      border-radius: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s;
+    }
+
+    .btn-dark-pill:hover { transform: translateY(-1px); }
+
+    .btn-glass-pill {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-glass-pill:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .sparkle-decor {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* 3 Metric Pill Cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      color: var(--purple-main);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .stat-label { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+
+    /* Upload & Generator Panel */
+    .panel-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
       font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
+      font-weight: 700;
     }
-    button:hover { background: #1d4ed8; }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .status { text-align: center; font-weight: 600; color: #2563eb; margin: 16px 0; }
-    .error { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 10px; }
-    ul { padding-left: 20px; line-height: 1.6; }
-    .card {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 16px;
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #d8b4fe;
+      background: var(--purple-soft);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drop-zone:hover { border-color: var(--purple-main); background: #ede9fe; }
+    .drop-zone input { display: none; }
+    .drop-title { font-size: 13px; font-weight: 700; color: var(--purple); }
+    .drop-sub { font-size: 11px; color: var(--text-muted); }
+
+    .notes-area {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 105px;
+      outline: none;
+    }
+
+    .notes-area:focus { border-color: var(--purple-main); }
+
+    .btn-primary {
+      background: var(--purple-main);
+      color: white;
+      border: none;
+      padding: 12px 22px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s;
+      font-family: inherit;
+      width: 100%;
+      transition: 0.15s;
     }
-    .card:active { transform: scale(0.99); }
-    .tap-hint { font-size: 12px; color: #64748b; margin-top: 6px; }
-    .answer {
+
+    .btn-primary:hover { background: var(--purple); }
+    .btn-primary:disabled { background: #a78bfa; cursor: not-allowed; }
+
+    /* Section Headings */
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 24px 0 14px;
+    }
+
+    .section-row h2 { font-size: 17px; font-weight: 700; }
+
+    .link-purple {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple-main);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Flashcards Grid (Styled like Continue Watching cards) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flashcard:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.07);
+    }
+
+    .card-cover {
+      height: 82px;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .cover-1 { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .cover-2 { background: linear-gradient(135deg, #7c3aed, #c084fc); }
+    .cover-3 { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+
+    .pill-badge {
+      display: inline-block;
+      background: var(--purple-light);
+      color: var(--purple-main);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .card-question {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    .card-answer-box {
       display: none;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #93c5fd;
-      color: #1e3a8a;
+      background: var(--purple-soft);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      color: #3b0764;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .flashcard.flipped .card-answer-box { display: block; }
+
+    .progress-bar-track {
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--purple-main);
+      transition: width 0.25s ease;
+    }
+
+    .flashcard.mastered .progress-bar-fill { width: 100%; background: #10b981; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .master-btn {
+      border: none;
+      background: #f3f4f6;
+      color: #374151;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .flashcard.mastered .master-btn {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Reviewer & Key Concepts Table (Styled like Your Mentor table) */
+    .summary-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #374151;
+      margin-bottom: 16px;
+    }
+
+    .concept-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .concept-table th {
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      text-transform: uppercase;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .concept-table td {
+      padding: 13px 8px 13px 0;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .btn-soft-pill {
+      background: var(--purple-light);
+      color: var(--purple-main);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Practice Quiz */
+    .quiz-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .quiz-item:last-child { border-bottom: none; }
+    .quiz-q { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .quiz-options { display: grid; gap: 8px; }
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #fafafa;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--purple-mid); background: var(--purple-soft); }
+    .quiz-opt.correct { background: #d1fae5; border-color: #10b981; color: #065f46; font-weight: 600; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* RIGHT PROFILE SIDEBAR */
+    .sidebar-right {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 26px 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .profile-top h3 { font-size: 15px; font-weight: 700; }
+
+    .avatar-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .avatar-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    .greeting-box { text-align: center; margin-bottom: 18px; }
+    .greeting-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .greeting-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .quick-circles {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .circle-action {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: #4b5563;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .circle-action:hover { border-color: var(--purple-main); color: var(--purple-main); }
+
+    /* Stacked Bar Chart Widget */
+    .chart-box {
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .bars-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 96px;
+      gap: 10px;
+      padding: 0 6px;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+
+    .bar-seg-top { background: #ede9fe; border-radius: 6px 6px 2px 2px; height: 22%; }
+    .bar-seg-mid { background: #c4b5fd; border-radius: 2px; height: 28%; }
+    .bar-seg-bot { background: #7c3aed; border-radius: 2px 2px 6px 6px; transition: height 0.3s; }
+
+    .chart-caption {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
       font-weight: 600;
     }
-    .card.flipped .answer { display: block; }
-    .card.flipped .tap-hint { display: none; }
+
+    /* Right Quick Deck List */
+    .quick-deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-deck-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .btn-purple-xs {
+      background: var(--purple-main);
+      color: white;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-see-all {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--purple-light);
+      color: var(--purple-main);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .status-banner {
+      background: var(--purple-soft);
+      color: var(--purple);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .error-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .app-layout { grid-template-columns: 210px 1fr; }
+      .sidebar-right {
+        grid-column: 1 / -1;
+        position: static;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar-left {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        padding: 14px 18px;
+        overflow-x: auto;
+      }
+      .brand { margin-bottom: 0; }
+      .nav-section-title, .saved-list, .sidebar-bottom { display: none; }
+      .nav-links { display: flex; gap: 6px; }
+      .nav-item { padding: 8px 12px; margin-bottom: 0; white-space: nowrap; }
+      .stats-row, .upload-grid { grid-template-columns: 1fr; }
+      .main-center { padding: 18px; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>AI Study Reviewer</h1>
-    <p class="subtitle">Upload a file or paste notes to generate a reviewer and flashcards</p>
+  <div class="app-layout">
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside class="sidebar-left">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">✦</div>
+          <span class="brand-name">LUMINARY</span>
+        </div>
 
-    <div class="box">
-      <label for="fileInput">1. Upload a PDF, photo of notes, or text file (max 4 MB):</label>
-      <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-links">
+          <button class="nav-item active" onclick="scrollToSection('topSection', this)">🏠 Dashboard</button>
+          <button class="nav-item" onclick="scrollToSection('uploadSection', this)">📤 Upload Files</button>
+          <button class="nav-item" onclick="scrollToSection('flashcardsSection', this)">🗂️ Flashcards</button>
+          <button class="nav-item" onclick="scrollToSection('reviewerSection', this)">📝 Reviewer</button>
+          <button class="nav-item" onclick="scrollToSection('quizSection', this)">✅ Practice Quiz</button>
+        </div>
 
-      <label for="notesInput">2. Or paste your notes / extra instructions here:</label>
-      <textarea id="notesInput" rows="4" placeholder="Paste lecture text here, or type what to focus on..."></textarea>
+        <div class="nav-section-title">Saved Reviewers</div>
+        <div class="saved-list" id="savedList"></div>
+      </div>
 
-      <button id="generateBtn" onclick="generateStudyKit()">Generate Reviewer & Flashcards</button>
-    </div>
+      <div class="sidebar-bottom">
+        <div class="nav-section-title">Preferences</div>
+        <button class="nav-item" onclick="editUserName()">⚙️ Edit Name</button>
+      </div>
+    </aside>
 
-    <div id="status" class="status"></div>
-    <div id="output"></div>
+    <!-- CENTER DASHBOARD -->
+    <main class="main-center" id="topSection">
+      <div class="top-bar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search flashcards or concepts..." oninput="filterCards()" />
+        </div>
+        <button class="filter-btn" title="Upload New File" onclick="scrollToSection('uploadSection')">➕</button>
+      </div>
+
+      <!-- Purple Sparkle Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-tag">AI Study Companion</div>
+        <h1 class="hero-title">Sharpen Your Review With Instant AI Flashcards & Notes</h1>
+        <div class="hero-actions">
+          <button class="btn-dark-pill" onclick="scrollToSection('uploadSection')">Upload File <span>▶</span></button>
+          <button class="btn-glass-pill" onclick="loadSampleKit()">Try Sample Lesson</button>
+        </div>
+        <svg class="sparkle-decor" width="170" height="150" viewBox="0 0 170 150" fill="none">
+          <path d="M115 10C118 42 128 52 160 55C128 58 118 68 115 100C112 68 102 58 70 55C102 52 112 42 115 10Z" fill="white"/>
+          <path d="M45 75C47 93 53 99 71 101C53 103 47 109 45 127C43 109 37 103 19 101C37 99 43 93 45 75Z" fill="white"/>
+        </svg>
+      </section>
+
+      <!-- 3 Metric Cards -->
+      <section class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">💡</div>
+          <div>
+            <div class="stat-sub" id="statConceptsSub">0 Key Points</div>
+            <div class="stat-label">Study Reviewer</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🗂️</div>
+          <div>
+            <div class="stat-sub" id="statCardsSub">0/0 Mastered</div>
+            <div class="stat-label">Flashcard Deck</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div>
+            <div class="stat-sub" id="statQuizSub">0 Questions</div>
+            <div class="stat-label">Practice Quiz</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload & Generate Box -->
+      <section class="panel-card" id="uploadSection">
+        <div class="panel-header">
+          <h2 class="panel-title">Create New Reviewer & Activities</h2>
+          <span class="pill-badge">Gemini AI</span>
+        </div>
+
+        <div class="upload-grid">
+          <label class="drop-zone" for="fileInput">
+            <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" onchange="updateFileName()" />
+            <span style="font-size: 22px;">📄</span>
+            <span class="drop-title" id="fileLabel">Click to upload PDF, Photo, or Notes</span>
+            <span class="drop-sub">Max 4 MB • Lecture slides, handouts, or screenshots</span>
+          </label>
+
+          <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell the AI what topic to focus on..."></textarea>
+        </div>
+
+        <div id="statusBanner" class="status-banner">✨ Reading your material and building flashcards...</div>
+        <div id="errorBanner" class="error-banner"></div>
+
+        <button id="generateBtn" class="btn-primary" onclick="generateStudyKit()">Generate Reviewer, Flashcards & Quiz</button>
+      </section>
+
+      <!-- Flashcards Grid -->
+      <section id="flashcardsSection">
+        <div class="section-row">
+          <h2>Flashcards <span style="font-size:12px; color:#6b7280; font-weight:500;">(Click any card to flip)</span></h2>
+          <button class="link-purple" onclick="flipAllCards()">Flip All</button>
+        </div>
+        <div class="cards-grid" id="flashcardsGrid"></div>
+      </section>
+
+      <!-- Reviewer & Key Concepts Table -->
+      <section class="panel-card" id="reviewerSection">
+        <div class="section-row" style="margin-top:0;">
+          <h2 id="reviewerTitle">Study Reviewer</h2>
+          <span class="pill-badge">Summary</span>
+        </div>
+        <p class="summary-text" id="reviewerSummary">Upload a file above or click "Try Sample Lesson" to generate your reviewer.</p>
+
+        <table class="concept-table">
+          <thead>
+            <tr>
+              <th>Topic / Concept</th>
+              <th>Type</th>
+              <th>Key Takeaway</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="conceptsTableBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Practice Quiz Section -->
+      <section class="panel-card" id="quizSection">
+        <div class="section-row" style="margin-top:0;">
+          <h2>Practice Quiz</h2>
+          <span class="pill-badge" id="quizScoreBadge">Self-Check</span>
+        </div>
+        <div id="quizContainer"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT PROFILE & PROGRESS SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="profile-top">
+        <h3>Your Profile</h3>
+        <button class="link-purple" onclick="editUserName()">Edit</button>
+      </div>
+
+      <div class="avatar-ring-wrap">
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="42" stroke="#ede9fe" stroke-width="6" fill="none"/>
+          <circle id="progressRing" cx="48" cy="48" r="42" stroke="#7c3aed" stroke-width="6" fill="none"
+                  stroke-dasharray="264" stroke-dashoffset="180" stroke-linecap="round"/>
+        </svg>
+        <div class="avatar-circle" id="avatarInitial">M</div>
+      </div>
+
+      <div class="greeting-box">
+        <div class="greeting-title" onclick="editUserName()" id="greetingText">Good Day, Mell! ✏️</div>
+        <div class="greeting-sub">Continue your review journey and master your flashcards</div>
+      </div>
+
+      <div class="quick-circles">
+        <button class="circle-action" title="Upload File" onclick="scrollToSection('uploadSection')">📤</button>
+        <button class="circle-action" title="Flashcards" onclick="scrollToSection('flashcardsSection')">🗂️</button>
+        <button class="circle-action" title="Practice Quiz" onclick="scrollToSection('quizSection')">✅</button>
+      </div>
+
+      <!-- Stacked Purple Bar Chart -->
+      <div class="chart-box">
+        <div class="bars-wrap">
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:20%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:32%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:42%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:50%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" id="liveMasteryBar" style="height:35%"></div></div>
+        </div>
+        <div class="chart-caption" id="masteryCaption">Mastery Progress: 0%</div>
+      </div>
+
+      <div class="section-row" style="margin-top:0;">
+        <h3 style="font-size:14px;">Quick Flashcards</h3>
+      </div>
+      <div id="quickDeckList"></div>
+      <button class="btn-see-all" onclick="scrollToSection('flashcardsSection')">See All Cards</button>
+    </aside>
   </div>
 
   <script>
+    const SAMPLE_KIT = {
+      title: "Cell Biology & Organelles",
+      summary: "Eukaryotic cells contain membrane-bound organelles that divide labor inside the cell. The nucleus stores genetic DNA, mitochondria generate ATP energy through cellular respiration, and ribosomes synthesize proteins based on mRNA instructions.",
+      keyPoints: [
+        "Mitochondria produce ATP via aerobic cellular respiration and contain their own DNA.",
+        "Ribosomes translate mRNA into polypeptide chains (proteins) and can be free or bound to the Rough ER.",
+        "The Golgi apparatus modifies, sorts, and packages proteins into vesicles for transport.",
+        "Lysosomes contain digestive enzymes that break down worn-out cell parts and pathogens."
+      ],
+      flashcards: [
+        { question: "Which organelle generates most of the cell's ATP energy?", answer: "Mitochondria (via aerobic cellular respiration)." },
+        { question: "What is the main function of the Golgi apparatus?", answer: "Modifying, sorting, and packaging proteins and lipids into vesicles." },
+        { question: "Where does protein synthesis occur?", answer: "On ribosomes (either free in the cytosol or attached to the Rough ER)." },
+        { question: "What distinguishes Rough ER from Smooth ER?", answer: "Rough ER has ribosomes attached for protein synthesis; Smooth ER synthesizes lipids and detoxifies drugs." }
+      ],
+      quiz: [
+        {
+          question: "Which organelle contains digestive enzymes to recycle cellular waste?",
+          options: ["Golgi apparatus", "Lysosome", "Smooth ER", "Centriole"],
+          answerIndex: 1
+        },
+        {
+          question: "Which structure is responsible for synthesizing lipids and detoxifying chemicals?",
+          options: ["Smooth Endoplasmic Reticulum", "Nucleolus", "Ribosome", "Peroxisome"],
+          answerIndex: 0
+        }
+      ]
+    };
+
+    let currentKit = null;
+    let masteredSet = new Set();
+    let savedKits = JSON.parse(localStorage.getItem('luminary_kits') || '[]');
+    let userName = localStorage.getItem('luminary_name') || 'Mell';
+
+    function init() {
+      updateGreeting();
+      if (savedKits.length > 0) {
+        currentKit = savedKits[0];
+      } else {
+        currentKit = SAMPLE_KIT;
+      }
+      renderSavedSidebar();
+      renderKit(currentKit);
+    }
+
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      const timeWord = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+      document.getElementById('greetingText').textContent = `${timeWord}, ${userName}! ✏️`;
+      document.getElementById('avatarInitial').textContent = userName.charAt(0).toUpperCase();
+    }
+
+    function editUserName() {
+      const next = prompt('Enter your name for the dashboard:', userName);
+      if (next && next.trim()) {
+        userName = next.trim();
+        localStorage.setItem('luminary_name', userName);
+        updateGreeting();
+      }
+    }
+
+    function scrollToSection(id, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateFileName() {
+      const file = document.getElementById('fileInput').files[0];
+      document.getElementById('fileLabel').textContent = file ? `Selected: ${file.name}` : 'Click to upload PDF, Photo, or Notes';
+    }
+
+    function loadSampleKit() {
+      masteredSet.clear();
+      currentKit = SAMPLE_KIT;
+      renderKit(currentKit);
+    }
+
+    function renderSavedSidebar() {
+      const list = document.getElementById('savedList');
+      if (savedKits.length === 0) {
+        list.innerHTML = `<div class="saved-sub" style="padding-left:10px;">Your generated reviewers will appear here.</div>`;
+        return;
+      }
+      list.innerHTML = savedKits.map((kit, idx) => `
+        <div class="saved-item" onclick="loadSaved(${idx})">
+          <div class="saved-dot">${(kit.title || 'S').charAt(0).toUpperCase()}</div>
+          <div class="saved-meta">
+            <div class="saved-title">${kit.title || 'Study Reviewer'}</div>
+            <div class="saved-sub">${kit.flashcards?.length || 0} flashcards</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSaved(idx) {
+      masteredSet.clear();
+      currentKit = savedKits[idx];
+      renderKit(currentKit);
+    }
+
+    function renderKit(kit) {
+      const cards = kit.flashcards || [];
+      const points = kit.keyPoints || [];
+      const quiz = kit.quiz || [];
+
+      document.getElementById('reviewerTitle').textContent = kit.title || 'Study Reviewer';
+      document.getElementById('reviewerSummary').textContent = kit.summary || '';
+      document.getElementById('statConceptsSub').textContent = `${points.length} Key Points`;
+      document.getElementById('statQuizSub').textContent = `${quiz.length} Questions`;
+
+      // Render Flashcards
+      const grid = document.getElementById('flashcardsGrid');
+      grid.innerHTML = cards.map((card, i) => {
+        const coverClass = `cover-${(i % 3) + 1}`;
+        const isMastered = masteredSet.has(i);
+        return `
+          <div class="flashcard ${isMastered ? 'mastered' : ''}" data-index="${i}" onclick="this.classList.toggle('flipped')">
+            <div>
+              <div class="card-cover ${coverClass}">
+                <span>Card #${i + 1}</span>
+                <span>↻ Flip</span>
+              </div>
+              <span class="pill-badge">Flashcard</span>
+              <div class="card-question">${card.question}</div>
+              <div class="card-answer-box">${card.answer}</div>
+            </div>
+            <div>
+              <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+              <div class="card-footer">
+                <span>Tap to reveal</span>
+                <button class="master-btn" onclick="toggleMastered(event, ${i})">${isMastered ? '✓ Mastered' : 'Mark Done'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Key Points Table
+      const tbody = document.getElementById('conceptsTableBody');
+      tbody.innerHTML = points.map((pt, i) => `
+        <tr>
+          <td><strong>Concept #${i + 1}</strong></td>
+          <td><span class="pill-badge" style="margin:0;">Key Point</span></td>
+          <td>${pt}</td>
+          <td><button class="btn-soft-pill" onclick="this.textContent='✓ Reviewed'">Review</button></td>
+        </tr>
+      `).join('');
+
+      // Render Practice Quiz
+      const quizBox = document.getElementById('quizContainer');
+      if (quiz.length === 0) {
+        quizBox.innerHTML = `<p class="saved-sub">Upload a file or paste notes to generate multiple-choice questions.</p>`;
+      } else {
+        quizBox.innerHTML = quiz.map((item, qIdx) => `
+          <div class="quiz-item">
+            <div class="quiz-q">${qIdx + 1}. ${item.question}</div>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => `
+                <button class="quiz-opt" onclick="checkAnswer(this, ${oIdx === item.answerIndex})">${opt}</button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Right Sidebar Quick List
+      const quickList = document.getElementById('quickDeckList');
+      quickList.innerHTML = cards.slice(0, 4).map((c, i) => `
+        <div class="quick-deck-item">
+          <div class="quick-deck-info">
+            <div class="saved-dot">${i + 1}</div>
+            <div class="saved-meta">
+              <div class="saved-title">${c.question}</div>
+              <div class="saved-sub">Flashcard #${i + 1}</div>
+            </div>
+          </div>
+          <button class="btn-purple-xs" onclick="jumpToCard(${i})">Flip</button>
+        </div>
+      `).join('');
+
+      updateProgressUI(cards.length);
+    }
+
+    function toggleMastered(event, index) {
+      event.stopPropagation();
+      if (masteredSet.has(index)) masteredSet.delete(index);
+      else masteredSet.add(index);
+      renderKit(currentKit);
+    }
+
+    function updateProgressUI(total) {
+      const done = masteredSet.size;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('statCardsSub').textContent = `${done}/${total} Mastered`;
+      document.getElementById('masteryCaption').textContent = `Mastery Progress: ${pct}%`;
+      document.getElementById('liveMasteryBar').style.height = `${Math.max(18, pct)}%`;
+
+      const circumference = 264;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('progressRing').style.strokeDashoffset = offset;
+    }
+
+    function flipAllCards() {
+      document.querySelectorAll('.flashcard').forEach(c => c.classList.toggle('flipped'));
+    }
+
+    function jumpToCard(idx) {
+      const cardEl = document.querySelector(`.flashcard[data-index="${idx}"]`);
+      if (cardEl) {
+        cardEl.classList.add('flipped');
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function filterCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.flashcard').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function checkAnswer(btn, isCorrect) {
+      const siblings = btn.parentElement.querySelectorAll('.quiz-opt');
+      siblings.forEach(b => b.disabled = true);
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const base64String = reader.result.split(',')[1];
-          resolve({ mimeType: file.type || 'text/plain', data: base64String });
-        };
+        reader.onload = () => resolve({ mimeType: file.type || 'text/plain', data: reader.result.split(',')[1] });
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -108,8 +1243,8 @@
       const file = document.getElementById('fileInput').files[0];
       const notes = document.getElementById('notesInput').value.trim();
       const btn = document.getElementById('generateBtn');
-      const status = document.getElementById('status');
-      const output = document.getElementById('output');
+      const status = document.getElementById('statusBanner');
+      const errorBox = document.getElementById('errorBanner');
 
       if (!file && !notes) {
         alert('Please upload a file or paste some notes first!');
@@ -117,68 +1252,48 @@
       }
 
       if (file && file.size > 4 * 1024 * 1024) {
-        alert('That file is larger than 4 MB. Try a smaller PDF or a clear photo/screenshot.');
+        alert('Please choose a file smaller than 4 MB.');
         return;
       }
 
       btn.disabled = true;
-      status.textContent = 'Reading your material and creating flashcards...';
-      output.innerHTML = '';
+      status.style.display = 'block';
+      errorBox.style.display = 'none';
 
       try {
-        let fileData = null;
-        if (file) {
-          fileData = await fileToBase64(file);
-        }
-
+        const fileData = file ? await fileToBase64(file) : null;
         const response = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             mimeType: fileData ? fileData.mimeType : null,
             data: fileData ? fileData.data : null,
-            notes: notes
+            notes
           })
         });
 
-        const studyData = await response.json();
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Server error');
 
-        if (!response.ok) {
-          throw new Error(studyData.error || 'Something went wrong on the server.');
-        }
+        masteredSet.clear();
+        currentKit = data;
+        savedKits.unshift(data);
+        savedKits = savedKits.slice(0, 8);
+        localStorage.setItem('luminary_kits', JSON.stringify(savedKits));
 
-        status.textContent = '';
-
-        let html = `
-          <div class="box">
-            <h2>${studyData.title || 'Study Reviewer'}</h2>
-            <p>${studyData.summary}</p>
-            <h3>Key Points to Remember</h3>
-            <ul>
-              ${studyData.keyPoints.map(point => `<li>${point}</li>`).join('')}
-            </ul>
-          </div>
-          <h2>Flashcards</h2>
-        `;
-
-        studyData.flashcards.forEach((card, index) => {
-          html += `
-            <div class="card" onclick="this.classList.toggle('flipped')">
-              <div><strong>Q${index + 1}:</strong> ${card.question}</div>
-              <div class="tap-hint">Tap to see answer</div>
-              <div class="answer">Answer: ${card.answer}</div>
-            </div>
-          `;
-        });
-
-        output.innerHTML = html;
+        renderSavedSidebar();
+        renderKit(currentKit);
+        scrollToSection('flashcardsSection');
       } catch (err) {
-        status.textContent = '';
-        output.innerHTML = `<div class="error"><strong>Error:</strong> ${err.message}</div>`;
+        errorBox.textContent = `Error: ${err.message}`;
+        errorBox.style.display = 'block';
       } finally {
+        status.style.display = 'none';
         btn.disabled = false;
       }
     }
+
+    init();
   </script>
 </body>
 </html>
