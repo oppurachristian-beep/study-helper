@@ -3,24 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luminary — AI Study Dashboard</title>
+  <title>MindMetrics — AI Study Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --purple: #6d28d9;
-      --purple-main: #7c3aed;
-      --purple-light: #ede9fe;
-      --purple-mid: #c4b5fd;
-      --purple-soft: #f5f3ff;
-      --bg-canvas: #f8f9fc;
+      --green-deep: #047857;
+      --green-main: #059669;
+      --green-bright: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.38);
+      --green-glow-soft: rgba(52, 211, 153, 0.24);
+      --green-light: #d1fae5;
+      --green-mid: #6ee7b7;
+      --green-soft: #ecfdf5;
+      --bg-canvas: #f5faf7;
       --surface: #ffffff;
-      --text-dark: #111827;
-      --text-muted: #6b7280;
-      --border: #eef0f6;
-      --shadow-sm: 0 4px 20px rgba(17, 24, 39, 0.035);
-      --shadow-md: 0 10px 30px rgba(109, 40, 217, 0.14);
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2efe8;
+      --shadow-sm: 0 6px 22px rgba(6, 78, 59, 0.045);
+      --shadow-banner: 0 14px 32px rgba(5, 150, 105, 0.22);
+      --btn-side-glow: 7px 4px 20px rgba(16, 185, 129, 0.36), -4px 2px 14px rgba(52, 211, 153, 0.22);
+      --btn-side-glow-hover: 10px 6px 26px rgba(16, 185, 129, 0.5), -6px 3px 18px rgba(52, 211, 153, 0.32);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,10 +37,89 @@
       min-height: 100vh;
     }
 
+    /* NICKNAME ONBOARDING OVERLAY */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.65));
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      transition: opacity 0.25s ease;
+    }
+
+    .welcome-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 36px 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid #d1fae5;
+      box-shadow: 0 24px 60px rgba(4, 120, 87, 0.25), 8px 0 28px rgba(16, 185, 129, 0.2);
+    }
+
+    .welcome-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin: 0 auto 18px;
+      box-shadow: var(--btn-side-glow);
+    }
+
+    .welcome-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .welcome-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .nickname-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid #d1fae5;
+      background: var(--green-soft);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      text-align: center;
+      outline: none;
+      margin-bottom: 16px;
+      transition: 0.15s;
+    }
+
+    .nickname-input:focus {
+      border-color: var(--green-bright);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+
     /* 3-Column App Shell */
     .app-layout {
       display: grid;
-      grid-template-columns: 230px 1fr 290px;
+      grid-template-columns: 245px 1fr 295px;
       min-height: 100vh;
     }
 
@@ -43,7 +127,7 @@
     .sidebar-left {
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 26px 20px;
+      padding: 26px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -56,34 +140,37 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 36px;
+      margin-bottom: 30px;
       padding-left: 6px;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #047857);
       display: grid;
       place-items: center;
       color: white;
-      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.3);
+      font-weight: 800;
+      box-shadow: 5px 3px 14px rgba(16, 185, 129, 0.35);
     }
 
     .brand-name {
       font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.04em;
-      color: var(--purple-main);
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #047857, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .nav-section-title {
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
-      color: #9ca3af;
-      margin: 22px 0 12px 10px;
+      color: #94a3b8;
+      margin: 20px 0 10px 10px;
       text-transform: uppercase;
     }
 
@@ -91,55 +178,79 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 12px;
+      padding: 11px 14px;
       border-radius: 12px;
-      color: #4b5563;
-      font-size: 14px;
+      color: #475569;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
-      margin-bottom: 4px;
-      border: none;
+      transition: all 0.18s ease;
+      margin-bottom: 6px;
+      border: 1px solid transparent;
       background: transparent;
       width: 100%;
       text-align: left;
+      font-family: inherit;
     }
 
     .nav-item:hover {
-      background: var(--purple-soft);
-      color: var(--purple-main);
+      background: var(--green-soft);
+      color: var(--green-deep);
+      transform: translateX(2px);
+      box-shadow: 4px 2px 14px rgba(16, 185, 129, 0.16);
     }
 
     .nav-item.active {
-      color: var(--purple-main);
-      background: var(--purple-soft);
+      color: var(--green-deep);
+      background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #a7f3d0;
+      box-shadow: 6px 2px 16px rgba(16, 185, 129, 0.22);
     }
 
     .saved-list {
-      max-height: 180px;
+      max-height: 230px;
       overflow-y: auto;
+      padding-right: 2px;
     }
 
     .saved-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
       cursor: pointer;
       font-size: 13px;
       color: var(--text-dark);
-      transition: background 0.15s;
+      transition: all 0.15s;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
     }
 
-    .saved-item:hover { background: #f3f4f6; }
+    .saved-item:hover {
+      background: var(--green-soft);
+      border-color: #d1fae5;
+    }
+
+    .saved-item.active-history {
+      background: var(--green-soft);
+      border-color: #6ee7b7;
+    }
+
+    .saved-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
 
     .saved-dot {
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: var(--purple-light);
-      color: var(--purple-main);
+      background: var(--green-light);
+      color: var(--green-deep);
       display: grid;
       place-items: center;
       font-weight: 700;
@@ -150,6 +261,22 @@
     .saved-meta { overflow: hidden; }
     .saved-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .saved-sub { font-size: 11px; color: var(--text-muted); }
+
+    .delete-history-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .delete-history-btn:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
 
     /* CENTER MAIN CONTENT */
     .main-center {
@@ -185,32 +312,37 @@
       color: var(--text-dark);
     }
 
-    .filter-btn {
+    /* Pop-out Glowing Icon Button */
+    .glow-icon-btn {
       width: 44px;
       height: 44px;
       border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid #6ee7b7;
       display: grid;
       place-items: center;
       cursor: pointer;
-      color: #4b5563;
-      box-shadow: var(--shadow-sm);
-      transition: 0.15s;
+      color: white;
+      font-size: 16px;
+      box-shadow: var(--btn-side-glow);
+      transition: all 0.2s ease;
     }
 
-    .filter-btn:hover { border-color: var(--purple-mid); color: var(--purple-main); }
+    .glow-icon-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: var(--btn-side-glow-hover);
+    }
 
-    /* Purple Hero Banner */
+    /* Blended Green Hero Banner */
     .hero-banner {
-      background: linear-gradient(125deg, #6d28d9 0%, #7c3aed 55%, #8b5cf6 100%);
+      background: linear-gradient(125deg, #065f46 0%, #059669 48%, #10b981 100%);
       border-radius: 22px;
       padding: 28px 32px;
       color: white;
       position: relative;
       overflow: hidden;
       margin-bottom: 22px;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-banner);
     }
 
     .hero-tag {
@@ -218,7 +350,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      opacity: 0.85;
+      color: #a7f3d0;
       margin-bottom: 8px;
     }
 
@@ -226,54 +358,44 @@
       font-size: 24px;
       font-weight: 700;
       line-height: 1.3;
-      max-width: 420px;
+      max-width: 440px;
       margin-bottom: 18px;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .btn-dark-pill {
-      background: #111827;
+    .btn-pop-dark {
+      background: #0f172a;
       color: white;
-      border: none;
-      padding: 10px 18px;
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
       font-family: inherit;
-      transition: transform 0.15s;
+      box-shadow: 7px 3px 20px rgba(167, 243, 208, 0.35), -4px 2px 12px rgba(15, 23, 42, 0.3);
+      transition: all 0.2s ease;
     }
 
-    .btn-dark-pill:hover { transform: translateY(-1px); }
-
-    .btn-glass-pill {
-      background: rgba(255, 255, 255, 0.18);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
+    .btn-pop-dark:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 10px 5px 26px rgba(167, 243, 208, 0.52), -5px 3px 15px rgba(15, 23, 42, 0.35);
     }
-
-    .btn-glass-pill:hover { background: rgba(255, 255, 255, 0.28); }
 
     .sparkle-decor {
       position: absolute;
       right: 24px;
       top: 50%;
       transform: translateY(-50%);
-      opacity: 0.22;
+      opacity: 0.24;
       pointer-events: none;
     }
 
@@ -288,7 +410,7 @@
     .stat-card {
       background: var(--surface);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 15px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -297,18 +419,19 @@
     }
 
     .stat-icon {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--purple-light);
-      color: var(--purple-main);
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: var(--green-deep);
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.2);
     }
 
-    .stat-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
-    .stat-label { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+    .stat-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .stat-label { font-size: 13.5px; font-weight: 700; color: var(--text-dark); }
 
     /* Upload & Generator Panel */
     .panel-card {
@@ -327,26 +450,23 @@
       margin-bottom: 14px;
     }
 
-    .panel-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
+    .panel-title { font-size: 16px; font-weight: 700; }
 
     .upload-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .drop-zone {
-      border: 2px dashed #d8b4fe;
-      background: var(--purple-soft);
+      border: 2px dashed #6ee7b7;
+      background: linear-gradient(145deg, #f0fdf4, #ecfdf5);
       border-radius: 14px;
       padding: 18px;
       text-align: center;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.18s;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -354,41 +474,63 @@
       gap: 6px;
     }
 
-    .drop-zone:hover { border-color: var(--purple-main); background: #ede9fe; }
+    .drop-zone:hover {
+      border-color: var(--green-main);
+      background: #d1fae5;
+      box-shadow: 5px 3px 16px rgba(16, 185, 129, 0.16);
+    }
+
     .drop-zone input { display: none; }
-    .drop-title { font-size: 13px; font-weight: 700; color: var(--purple); }
+    .drop-title { font-size: 13px; font-weight: 700; color: var(--green-deep); }
     .drop-sub { font-size: 11px; color: var(--text-muted); }
 
     .notes-area {
       width: 100%;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #d1fae5;
       border-radius: 14px;
       padding: 12px 14px;
       font-family: inherit;
       font-size: 13px;
       resize: vertical;
-      min-height: 105px;
+      min-height: 108px;
       outline: none;
+      transition: 0.15s;
     }
 
-    .notes-area:focus { border-color: var(--purple-main); }
+    .notes-area:focus {
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
 
+    /* Primary Pop-Out Button with Side Glow */
     .btn-primary {
-      background: var(--purple-main);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: white;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 12px;
+      border: 1px solid #6ee7b7;
+      padding: 13px 22px;
+      border-radius: 14px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
       width: 100%;
-      transition: 0.15s;
+      box-shadow: var(--btn-side-glow);
+      transition: all 0.2s ease;
     }
 
-    .btn-primary:hover { background: var(--purple); }
-    .btn-primary:disabled { background: #a78bfa; cursor: not-allowed; }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: var(--btn-side-glow-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      border-color: #cbd5e1;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
 
     /* Section Headings */
     .section-row {
@@ -400,19 +542,40 @@
 
     .section-row h2 { font-size: 17px; font-weight: 700; }
 
-    .link-purple {
+    .link-green {
       font-size: 12px;
       font-weight: 700;
-      color: var(--purple-main);
-      background: none;
-      border: none;
+      color: var(--green-main);
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 999px;
       cursor: pointer;
+      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.18);
+      transition: 0.18s;
     }
 
-    /* Flashcards Grid (Styled like Continue Watching cards) */
+    .link-green:hover {
+      transform: translateY(-1px);
+      box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Empty State Box */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed #a7f3d0;
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+
+    /* Flashcards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -432,11 +595,12 @@
 
     .flashcard:hover {
       transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.07);
+      box-shadow: 6px 8px 24px rgba(16, 185, 129, 0.14);
+      border-color: #a7f3d0;
     }
 
     .card-cover {
-      height: 82px;
+      height: 78px;
       border-radius: 12px;
       padding: 12px;
       display: flex;
@@ -448,14 +612,14 @@
       font-size: 12px;
     }
 
-    .cover-1 { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
-    .cover-2 { background: linear-gradient(135deg, #7c3aed, #c084fc); }
-    .cover-3 { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .cover-1 { background: linear-gradient(135deg, #047857, #10b981); }
+    .cover-2 { background: linear-gradient(135deg, #059669, #34d399); }
+    .cover-3 { background: linear-gradient(135deg, #0d9488, #10b981); }
 
     .pill-badge {
       display: inline-block;
-      background: var(--purple-light);
-      color: var(--purple-main);
+      background: var(--green-light);
+      color: var(--green-deep);
       font-size: 10px;
       font-weight: 700;
       padding: 4px 10px;
@@ -475,11 +639,12 @@
 
     .card-answer-box {
       display: none;
-      background: var(--purple-soft);
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
       border-radius: 10px;
       padding: 10px;
       font-size: 12.5px;
-      color: #3b0764;
+      color: #064e3b;
       font-weight: 600;
       line-height: 1.45;
       margin-bottom: 12px;
@@ -488,8 +653,8 @@
     .flashcard.flipped .card-answer-box { display: block; }
 
     .progress-bar-track {
-      height: 4px;
-      background: #e5e7eb;
+      height: 5px;
+      background: #e2efe8;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 10px;
@@ -497,12 +662,12 @@
 
     .progress-bar-fill {
       height: 100%;
-      width: 35%;
-      background: var(--purple-main);
+      width: 30%;
+      background: linear-gradient(90deg, #10b981, #059669);
       transition: width 0.25s ease;
     }
 
-    .flashcard.mastered .progress-bar-fill { width: 100%; background: #10b981; }
+    .flashcard.mastered .progress-bar-fill { width: 100%; background: #047857; }
 
     .card-footer {
       display: flex;
@@ -513,26 +678,34 @@
     }
 
     .master-btn {
-      border: none;
-      background: #f3f4f6;
-      color: #374151;
-      padding: 4px 8px;
-      border-radius: 6px;
+      border: 1px solid #d1fae5;
+      background: var(--green-soft);
+      color: var(--green-deep);
+      padding: 4px 10px;
+      border-radius: 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 3px 2px 10px rgba(16, 185, 129, 0.16);
+      transition: 0.15s;
+    }
+
+    .master-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 5px 3px 14px rgba(16, 185, 129, 0.28);
     }
 
     .flashcard.mastered .master-btn {
-      background: #d1fae5;
-      color: #065f46;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border-color: #6ee7b7;
     }
 
-    /* Reviewer & Key Concepts Table (Styled like Your Mentor table) */
+    /* Reviewer & Key Concepts Table */
     .summary-text {
       font-size: 14px;
       line-height: 1.65;
-      color: #374151;
+      color: #334155;
       margin-bottom: 16px;
     }
 
@@ -545,7 +718,7 @@
       text-align: left;
       font-size: 10px;
       letter-spacing: 0.06em;
-      color: #9ca3af;
+      color: #94a3b8;
       text-transform: uppercase;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -559,14 +732,21 @@
     }
 
     .btn-soft-pill {
-      background: var(--purple-light);
-      color: var(--purple-main);
-      border: none;
-      padding: 6px 12px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      color: var(--green-deep);
+      border: 1px solid #a7f3d0;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.2);
+      transition: 0.15s;
+    }
+
+    .btn-soft-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.32);
     }
 
     /* Practice Quiz */
@@ -579,17 +759,21 @@
     .quiz-options { display: grid; gap: 8px; }
     .quiz-opt {
       text-align: left;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #e5e7eb;
-      background: #fafafa;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1fae5;
+      background: #f8fcfa;
       font-family: inherit;
       font-size: 13px;
       cursor: pointer;
       transition: 0.15s;
     }
-    .quiz-opt:hover { border-color: var(--purple-mid); background: var(--purple-soft); }
-    .quiz-opt.correct { background: #d1fae5; border-color: #10b981; color: #065f46; font-weight: 600; }
+    .quiz-opt:hover {
+      border-color: var(--green-bright);
+      background: var(--green-soft);
+      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.16);
+    }
+    .quiz-opt.correct { background: #d1fae5; border-color: #059669; color: #064e3b; font-weight: 700; }
     .quiz-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
 
     /* RIGHT PROFILE SIDEBAR */
@@ -631,17 +815,18 @@
       width: 76px;
       height: 76px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+      background: linear-gradient(135deg, #d1fae5, #6ee7b7);
       display: grid;
       place-items: center;
       font-size: 28px;
       font-weight: 800;
-      color: var(--purple);
+      color: var(--green-deep);
+      box-shadow: 4px 4px 16px rgba(16, 185, 129, 0.22);
     }
 
     .greeting-box { text-align: center; margin-bottom: 18px; }
     .greeting-title {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -663,23 +848,30 @@
     }
 
     .circle-action {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid #a7f3d0;
+      background: var(--green-soft);
       display: grid;
       place-items: center;
-      color: #4b5563;
+      color: var(--green-deep);
       cursor: pointer;
-      transition: 0.15s;
+      box-shadow: 4px 3px 14px rgba(16, 185, 129, 0.22);
+      transition: all 0.18s ease;
     }
 
-    .circle-action:hover { border-color: var(--purple-main); color: var(--purple-main); }
+    .circle-action:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      box-shadow: 6px 4px 18px rgba(16, 185, 129, 0.38);
+    }
 
-    /* Stacked Bar Chart Widget */
+    /* Stacked Green Bar Chart Widget */
     .chart-box {
       background: var(--bg-canvas);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 24px;
@@ -703,16 +895,16 @@
       gap: 2px;
     }
 
-    .bar-seg-top { background: #ede9fe; border-radius: 6px 6px 2px 2px; height: 22%; }
-    .bar-seg-mid { background: #c4b5fd; border-radius: 2px; height: 28%; }
-    .bar-seg-bot { background: #7c3aed; border-radius: 2px 2px 6px 6px; transition: height 0.3s; }
+    .bar-seg-top { background: #d1fae5; border-radius: 6px 6px 2px 2px; height: 22%; }
+    .bar-seg-mid { background: #6ee7b7; border-radius: 2px; height: 28%; }
+    .bar-seg-bot { background: linear-gradient(180deg, #10b981, #059669); border-radius: 2px 2px 6px 6px; transition: height 0.3s; }
 
     .chart-caption {
       text-align: center;
-      font-size: 11px;
-      color: var(--text-muted);
+      font-size: 11.5px;
+      color: var(--green-deep);
       margin-top: 10px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     /* Right Quick Deck List */
@@ -732,34 +924,49 @@
       overflow: hidden;
     }
 
-    .btn-purple-xs {
-      background: var(--purple-main);
+    .btn-green-xs {
+      background: linear-gradient(135deg, #10b981, #059669);
       color: white;
-      border: none;
+      border: 1px solid #6ee7b7;
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 4px 2px 12px rgba(16, 185, 129, 0.32);
+      transition: 0.15s;
+    }
+
+    .btn-green-xs:hover {
+      transform: translateY(-1px);
+      box-shadow: 6px 3px 16px rgba(16, 185, 129, 0.45);
     }
 
     .btn-see-all {
       width: 100%;
       margin-top: 14px;
-      padding: 10px;
+      padding: 11px;
       border-radius: 999px;
-      border: none;
-      background: var(--purple-light);
-      color: var(--purple-main);
+      border: 1px solid #6ee7b7;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      color: var(--green-deep);
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+      box-shadow: 5px 3px 15px rgba(16, 185, 129, 0.24);
+      transition: 0.18s;
+    }
+
+    .btn-see-all:hover {
+      transform: translateY(-2px);
+      box-shadow: 7px 4px 20px rgba(16, 185, 129, 0.36);
     }
 
     .status-banner {
-      background: var(--purple-soft);
-      color: var(--purple);
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      color: var(--green-deep);
       padding: 12px 16px;
       border-radius: 12px;
       font-size: 13px;
@@ -781,7 +988,7 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1120px) {
-      .app-layout { grid-template-columns: 210px 1fr; }
+      .app-layout { grid-template-columns: 225px 1fr; }
       .sidebar-right {
         grid-column: 1 / -1;
         position: static;
@@ -811,13 +1018,31 @@
   </style>
 </head>
 <body>
+  <!-- FIRST-TIME NICKNAME WELCOME SCREEN -->
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <div class="welcome-card">
+      <div class="welcome-badge">🌿</div>
+      <h2>Welcome to MindMetrics</h2>
+      <p>Before we open your study dashboard, what nickname should we call you? Your reviewers and flashcards will stay saved here automatically.</p>
+      <input
+        type="text"
+        id="nicknameInput"
+        class="nickname-input"
+        placeholder="Type your nickname..."
+        maxlength="24"
+        onkeydown="if(event.key === 'Enter') saveNickname()"
+      />
+      <button class="btn-primary" onclick="saveNickname()">Enter MindMetrics →</button>
+    </div>
+  </div>
+
   <div class="app-layout">
     <!-- LEFT NAVIGATION SIDEBAR -->
     <aside class="sidebar-left">
       <div>
         <div class="brand">
-          <div class="brand-icon">✦</div>
-          <span class="brand-name">LUMINARY</span>
+          <div class="brand-icon">M</div>
+          <span class="brand-name">MindMetrics</span>
         </div>
 
         <div class="nav-section-title">Overview</div>
@@ -829,13 +1054,13 @@
           <button class="nav-item" onclick="scrollToSection('quizSection', this)">✅ Practice Quiz</button>
         </div>
 
-        <div class="nav-section-title">Saved Reviewers</div>
+        <div class="nav-section-title">Saved History</div>
         <div class="saved-list" id="savedList"></div>
       </div>
 
       <div class="sidebar-bottom">
-        <div class="nav-section-title">Preferences</div>
-        <button class="nav-item" onclick="editUserName()">⚙️ Edit Name</button>
+        <div class="nav-section-title">Profile</div>
+        <button class="nav-item" onclick="editUserName()">✏️ Change Nickname</button>
       </div>
     </aside>
 
@@ -844,18 +1069,17 @@
       <div class="top-bar">
         <div class="search-box">
           <span>🔍</span>
-          <input type="text" id="searchInput" placeholder="Search flashcards or concepts..." oninput="filterCards()" />
+          <input type="text" id="searchInput" placeholder="Search your flashcards or concepts..." oninput="filterCards()" />
         </div>
-        <button class="filter-btn" title="Upload New File" onclick="scrollToSection('uploadSection')">➕</button>
+        <button class="glow-icon-btn" title="Upload New File" onclick="scrollToSection('uploadSection')">➕</button>
       </div>
 
-      <!-- Purple Sparkle Hero Banner -->
+      <!-- Blended Green Hero Banner -->
       <section class="hero-banner">
-        <div class="hero-tag">AI Study Companion</div>
-        <h1 class="hero-title">Sharpen Your Review With Instant AI Flashcards & Notes</h1>
+        <div class="hero-tag">MindMetrics AI Companion</div>
+        <h1 class="hero-title">Turn Your Notes & Files Into Reviewers, Flashcards & Quizzes</h1>
         <div class="hero-actions">
-          <button class="btn-dark-pill" onclick="scrollToSection('uploadSection')">Upload File <span>▶</span></button>
-          <button class="btn-glass-pill" onclick="loadSampleKit()">Try Sample Lesson</button>
+          <button class="btn-pop-dark" onclick="scrollToSection('uploadSection')">Upload Study File <span>▶</span></button>
         </div>
         <svg class="sparkle-decor" width="170" height="150" viewBox="0 0 170 150" fill="none">
           <path d="M115 10C118 42 128 52 160 55C128 58 118 68 115 100C112 68 102 58 70 55C102 52 112 42 115 10Z" fill="white"/>
@@ -892,7 +1116,7 @@
       <section class="panel-card" id="uploadSection">
         <div class="panel-header">
           <h2 class="panel-title">Create New Reviewer & Activities</h2>
-          <span class="pill-badge">Gemini AI</span>
+          <span class="pill-badge">Auto-Saved to History</span>
         </div>
 
         <div class="upload-grid">
@@ -903,10 +1127,10 @@
             <span class="drop-sub">Max 4 MB • Lecture slides, handouts, or screenshots</span>
           </label>
 
-          <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell the AI what topic to focus on..."></textarea>
+          <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell MindMetrics what topic to focus on..."></textarea>
         </div>
 
-        <div id="statusBanner" class="status-banner">✨ Reading your material and building flashcards...</div>
+        <div id="statusBanner" class="status-banner">🌿 Reading your material and saving your new reviewer...</div>
         <div id="errorBanner" class="error-banner"></div>
 
         <button id="generateBtn" class="btn-primary" onclick="generateStudyKit()">Generate Reviewer, Flashcards & Quiz</button>
@@ -915,21 +1139,21 @@
       <!-- Flashcards Grid -->
       <section id="flashcardsSection">
         <div class="section-row">
-          <h2>Flashcards <span style="font-size:12px; color:#6b7280; font-weight:500;">(Click any card to flip)</span></h2>
-          <button class="link-purple" onclick="flipAllCards()">Flip All</button>
+          <h2>Flashcards <span style="font-size:12px; color:#64748b; font-weight:500;">(Click any card to flip)</span></h2>
+          <button class="link-green" onclick="flipAllCards()">Flip All</button>
         </div>
-        <div class="cards-grid" id="flashcardsGrid"></div>
+        <div id="flashcardsArea"></div>
       </section>
 
       <!-- Reviewer & Key Concepts Table -->
       <section class="panel-card" id="reviewerSection">
         <div class="section-row" style="margin-top:0;">
           <h2 id="reviewerTitle">Study Reviewer</h2>
-          <span class="pill-badge">Summary</span>
+          <span class="pill-badge">Notes</span>
         </div>
-        <p class="summary-text" id="reviewerSummary">Upload a file above or click "Try Sample Lesson" to generate your reviewer.</p>
+        <p class="summary-text" id="reviewerSummary">Your generated summary and key points will appear here once you upload a file or paste your notes above.</p>
 
-        <table class="concept-table">
+        <table class="concept-table" id="conceptsTable" style="display:none;">
           <thead>
             <tr>
               <th>Topic / Concept</th>
@@ -946,7 +1170,7 @@
       <section class="panel-card" id="quizSection">
         <div class="section-row" style="margin-top:0;">
           <h2>Practice Quiz</h2>
-          <span class="pill-badge" id="quizScoreBadge">Self-Check</span>
+          <span class="pill-badge">Self-Check</span>
         </div>
         <div id="quizContainer"></div>
       </section>
@@ -956,21 +1180,21 @@
     <aside class="sidebar-right">
       <div class="profile-top">
         <h3>Your Profile</h3>
-        <button class="link-purple" onclick="editUserName()">Edit</button>
+        <button class="link-green" onclick="editUserName()">Edit</button>
       </div>
 
       <div class="avatar-ring-wrap">
         <svg width="96" height="96" viewBox="0 0 96 96">
-          <circle cx="48" cy="48" r="42" stroke="#ede9fe" stroke-width="6" fill="none"/>
-          <circle id="progressRing" cx="48" cy="48" r="42" stroke="#7c3aed" stroke-width="6" fill="none"
-                  stroke-dasharray="264" stroke-dashoffset="180" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="42" stroke="#d1fae5" stroke-width="6" fill="none"/>
+          <circle id="progressRing" cx="48" cy="48" r="42" stroke="#059669" stroke-width="6" fill="none"
+                  stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round"/>
         </svg>
         <div class="avatar-circle" id="avatarInitial">M</div>
       </div>
 
       <div class="greeting-box">
-        <div class="greeting-title" onclick="editUserName()" id="greetingText">Good Day, Mell! ✏️</div>
-        <div class="greeting-sub">Continue your review journey and master your flashcards</div>
+        <div class="greeting-title" onclick="editUserName()" id="greetingText">Good Day! ✏️</div>
+        <div class="greeting-sub">All your reviewers and mastered cards stay saved automatically</div>
       </div>
 
       <div class="quick-circles">
@@ -979,16 +1203,16 @@
         <button class="circle-action" title="Practice Quiz" onclick="scrollToSection('quizSection')">✅</button>
       </div>
 
-      <!-- Stacked Purple Bar Chart -->
+      <!-- Stacked Green Bar Chart -->
       <div class="chart-box">
         <div class="bars-wrap">
-          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:20%"></div></div>
-          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:32%"></div></div>
-          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:42%"></div></div>
-          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:50%"></div></div>
-          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" id="liveMasteryBar" style="height:35%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:24%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:36%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:48%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" style="height:58%"></div></div>
+          <div class="bar-col"><div class="bar-seg-top"></div><div class="bar-seg-mid"></div><div class="bar-seg-bot" id="liveMasteryBar" style="height:20%"></div></div>
         </div>
-        <div class="chart-caption" id="masteryCaption">Mastery Progress: 0%</div>
+        <div class="chart-caption" id="masteryCaption">Deck Mastery: 0%</div>
       </div>
 
       <div class="section-row" style="margin-top:0;">
@@ -1000,63 +1224,72 @@
   </div>
 
   <script>
-    const SAMPLE_KIT = {
-      title: "Cell Biology & Organelles",
-      summary: "Eukaryotic cells contain membrane-bound organelles that divide labor inside the cell. The nucleus stores genetic DNA, mitochondria generate ATP energy through cellular respiration, and ribosomes synthesize proteins based on mRNA instructions.",
-      keyPoints: [
-        "Mitochondria produce ATP via aerobic cellular respiration and contain their own DNA.",
-        "Ribosomes translate mRNA into polypeptide chains (proteins) and can be free or bound to the Rough ER.",
-        "The Golgi apparatus modifies, sorts, and packages proteins into vesicles for transport.",
-        "Lysosomes contain digestive enzymes that break down worn-out cell parts and pathogens."
-      ],
-      flashcards: [
-        { question: "Which organelle generates most of the cell's ATP energy?", answer: "Mitochondria (via aerobic cellular respiration)." },
-        { question: "What is the main function of the Golgi apparatus?", answer: "Modifying, sorting, and packaging proteins and lipids into vesicles." },
-        { question: "Where does protein synthesis occur?", answer: "On ribosomes (either free in the cytosol or attached to the Rough ER)." },
-        { question: "What distinguishes Rough ER from Smooth ER?", answer: "Rough ER has ribosomes attached for protein synthesis; Smooth ER synthesizes lipids and detoxifies drugs." }
-      ],
-      quiz: [
-        {
-          question: "Which organelle contains digestive enzymes to recycle cellular waste?",
-          options: ["Golgi apparatus", "Lysosome", "Smooth ER", "Centriole"],
-          answerIndex: 1
-        },
-        {
-          question: "Which structure is responsible for synthesizing lipids and detoxifying chemicals?",
-          options: ["Smooth Endoplasmic Reticulum", "Nucleolus", "Ribosome", "Peroxisome"],
-          answerIndex: 0
-        }
-      ]
+    const STORAGE_KEYS = {
+      nickname: 'mindmetrics_nickname',
+      history: 'mindmetrics_history',
+      activeId: 'mindmetrics_active_id'
     };
 
-    let currentKit = null;
-    let masteredSet = new Set();
-    let savedKits = JSON.parse(localStorage.getItem('luminary_kits') || '[]');
-    let userName = localStorage.getItem('luminary_name') || 'Mell';
+    let historyList = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+    let activeKitId = localStorage.getItem(STORAGE_KEYS.activeId) || null;
+    let userName = localStorage.getItem(STORAGE_KEYS.nickname) || '';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function init() {
-      updateGreeting();
-      if (savedKits.length > 0) {
-        currentKit = savedKits[0];
+      const overlay = document.getElementById('welcomeOverlay');
+      if (userName) {
+        overlay.style.display = 'none';
+        updateGreeting();
       } else {
-        currentKit = SAMPLE_KIT;
+        setTimeout(() => document.getElementById('nicknameInput').focus(), 100);
       }
+
       renderSavedSidebar();
-      renderKit(currentKit);
+
+      const activeKit = historyList.find(item => item.id === activeKitId) || historyList[0] || null;
+      if (activeKit) {
+        activeKitId = activeKit.id;
+        renderKit(activeKit);
+      } else {
+        renderEmptyDashboard();
+      }
+    }
+
+    function saveNickname() {
+      const input = document.getElementById('nicknameInput').value.trim();
+      if (!input) {
+        alert('Please enter your nickname first!');
+        return;
+      }
+      userName = input;
+      localStorage.setItem(STORAGE_KEYS.nickname, userName);
+      updateGreeting();
+
+      const overlay = document.getElementById('welcomeOverlay');
+      overlay.classList.add('hidden');
+      setTimeout(() => { overlay.style.display = 'none'; }, 250);
     }
 
     function updateGreeting() {
       const hour = new Date().getHours();
       const timeWord = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
-      document.getElementById('greetingText').textContent = `${timeWord}, ${userName}! ✏️`;
-      document.getElementById('avatarInitial').textContent = userName.charAt(0).toUpperCase();
+      const displayName = userName || 'Friend';
+      document.getElementById('greetingText').textContent = `${timeWord}, ${displayName}! ✏️`;
+      document.getElementById('avatarInitial').textContent = displayName.charAt(0).toUpperCase();
     }
 
     function editUserName() {
-      const next = prompt('Enter your name for the dashboard:', userName);
+      const next = prompt('Update your nickname:', userName);
       if (next && next.trim()) {
         userName = next.trim();
-        localStorage.setItem('luminary_name', userName);
+        localStorage.setItem(STORAGE_KEYS.nickname, userName);
         updateGreeting();
       }
     }
@@ -1071,42 +1304,105 @@
 
     function updateFileName() {
       const file = document.getElementById('fileInput').files[0];
-      document.getElementById('fileLabel').textContent = file ? `Selected: ${file.name}` : 'Click to upload PDF, Photo, or Notes';
+      document.getElementById('fileLabel').textContent = file
+        ? `Selected: ${file.name}`
+        : 'Click to upload PDF, Photo, or Notes';
     }
 
-    function loadSampleKit() {
-      masteredSet.clear();
-      currentKit = SAMPLE_KIT;
-      renderKit(currentKit);
+    function persistHistory() {
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList));
+      if (activeKitId) {
+        localStorage.setItem(STORAGE_KEYS.activeId, activeKitId);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.activeId);
+      }
     }
 
     function renderSavedSidebar() {
       const list = document.getElementById('savedList');
-      if (savedKits.length === 0) {
-        list.innerHTML = `<div class="saved-sub" style="padding-left:10px;">Your generated reviewers will appear here.</div>`;
+      if (historyList.length === 0) {
+        list.innerHTML = `<div class="saved-sub" style="padding: 4px 10px;">No saved reviewers yet.</div>`;
         return;
       }
-      list.innerHTML = savedKits.map((kit, idx) => `
-        <div class="saved-item" onclick="loadSaved(${idx})">
-          <div class="saved-dot">${(kit.title || 'S').charAt(0).toUpperCase()}</div>
-          <div class="saved-meta">
-            <div class="saved-title">${kit.title || 'Study Reviewer'}</div>
-            <div class="saved-sub">${kit.flashcards?.length || 0} flashcards</div>
+
+      list.innerHTML = historyList.map(kit => {
+        const isActive = kit.id === activeKitId;
+        const cardCount = kit.flashcards?.length || 0;
+        const dateLabel = kit.createdAt || 'Saved';
+        return `
+          <div class="saved-item ${isActive ? 'active-history' : ''}" onclick="selectHistoryItem('${kit.id}')">
+            <div class="saved-left">
+              <div class="saved-dot">${escapeHtml((kit.title || 'R').charAt(0).toUpperCase())}</div>
+              <div class="saved-meta">
+                <div class="saved-title">${escapeHtml(kit.title || 'Study Reviewer')}</div>
+                <div class="saved-sub">${cardCount} cards • ${escapeHtml(dateLabel)}</div>
+              </div>
+            </div>
+            <button class="delete-history-btn" title="Delete from history" onclick="deleteHistoryItem(event, '${kit.id}')">×</button>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function loadSaved(idx) {
-      masteredSet.clear();
-      currentKit = savedKits[idx];
-      renderKit(currentKit);
+    function selectHistoryItem(id) {
+      const found = historyList.find(item => item.id === id);
+      if (!found) return;
+      activeKitId = found.id;
+      persistHistory();
+      renderSavedSidebar();
+      renderKit(found);
+    }
+
+    function deleteHistoryItem(event, id) {
+      event.stopPropagation();
+      if (!confirm('Remove this reviewer from your saved history?')) return;
+
+      historyList = historyList.filter(item => item.id !== id);
+      if (activeKitId === id) {
+        activeKitId = historyList[0]?.id || null;
+      }
+      persistHistory();
+      renderSavedSidebar();
+
+      if (activeKitId) {
+        renderKit(historyList[0]);
+      } else {
+        renderEmptyDashboard();
+      }
+    }
+
+    function renderEmptyDashboard() {
+      document.getElementById('statConceptsSub').textContent = '0 Key Points';
+      document.getElementById('statCardsSub').textContent = '0/0 Mastered';
+      document.getElementById('statQuizSub').textContent = '0 Questions';
+
+      document.getElementById('flashcardsArea').innerHTML = `
+        <div class="empty-state">
+          No flashcards yet — upload a handout, slide photo, or paste your notes above to create your first deck.
+        </div>
+      `;
+
+      document.getElementById('reviewerTitle').textContent = 'Study Reviewer';
+      document.getElementById('reviewerSummary').textContent =
+        'Once you generate a reviewer, your summary and key concepts will stay saved in your history on the left.';
+      document.getElementById('conceptsTable').style.display = 'none';
+
+      document.getElementById('quizContainer').innerHTML = `
+        <p class="saved-sub">Your practice quiz questions will appear here after generating a reviewer.</p>
+      `;
+
+      document.getElementById('quickDeckList').innerHTML = `
+        <div class="saved-sub">Your current deck's cards will appear here.</div>
+      `;
+
+      updateProgressUI(0, 0);
     }
 
     function renderKit(kit) {
       const cards = kit.flashcards || [];
       const points = kit.keyPoints || [];
       const quiz = kit.quiz || [];
+      const masteredSet = new Set(kit.masteredIndices || []);
 
       document.getElementById('reviewerTitle').textContent = kit.title || 'Study Reviewer';
       document.getElementById('reviewerSummary').textContent = kit.summary || '';
@@ -1114,54 +1410,64 @@
       document.getElementById('statQuizSub').textContent = `${quiz.length} Questions`;
 
       // Render Flashcards
-      const grid = document.getElementById('flashcardsGrid');
-      grid.innerHTML = cards.map((card, i) => {
-        const coverClass = `cover-${(i % 3) + 1}`;
-        const isMastered = masteredSet.has(i);
-        return `
-          <div class="flashcard ${isMastered ? 'mastered' : ''}" data-index="${i}" onclick="this.classList.toggle('flipped')">
-            <div>
-              <div class="card-cover ${coverClass}">
-                <span>Card #${i + 1}</span>
-                <span>↻ Flip</span>
+      const cardsArea = document.getElementById('flashcardsArea');
+      if (cards.length === 0) {
+        cardsArea.innerHTML = `<div class="empty-state">No flashcards in this reviewer.</div>`;
+      } else {
+        cardsArea.innerHTML = `<div class="cards-grid">` + cards.map((card, i) => {
+          const coverClass = `cover-${(i % 3) + 1}`;
+          const isMastered = masteredSet.has(i);
+          return `
+            <div class="flashcard ${isMastered ? 'mastered' : ''}" data-index="${i}" onclick="this.classList.toggle('flipped')">
+              <div>
+                <div class="card-cover ${coverClass}">
+                  <span>Card #${i + 1}</span>
+                  <span>↻ Flip</span>
+                </div>
+                <span class="pill-badge">Flashcard</span>
+                <div class="card-question">${escapeHtml(card.question)}</div>
+                <div class="card-answer-box">${escapeHtml(card.answer)}</div>
               </div>
-              <span class="pill-badge">Flashcard</span>
-              <div class="card-question">${card.question}</div>
-              <div class="card-answer-box">${card.answer}</div>
-            </div>
-            <div>
-              <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
-              <div class="card-footer">
-                <span>Tap to reveal</span>
-                <button class="master-btn" onclick="toggleMastered(event, ${i})">${isMastered ? '✓ Mastered' : 'Mark Done'}</button>
+              <div>
+                <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+                <div class="card-footer">
+                  <span>Tap to reveal</span>
+                  <button class="master-btn" onclick="toggleMastered(event, ${i})">${isMastered ? '✓ Mastered' : 'Mark Done'}</button>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('') + `</div>`;
+      }
 
       // Render Key Points Table
+      const table = document.getElementById('conceptsTable');
       const tbody = document.getElementById('conceptsTableBody');
-      tbody.innerHTML = points.map((pt, i) => `
-        <tr>
-          <td><strong>Concept #${i + 1}</strong></td>
-          <td><span class="pill-badge" style="margin:0;">Key Point</span></td>
-          <td>${pt}</td>
-          <td><button class="btn-soft-pill" onclick="this.textContent='✓ Reviewed'">Review</button></td>
-        </tr>
-      `).join('');
+      if (points.length > 0) {
+        table.style.display = 'table';
+        tbody.innerHTML = points.map((pt, i) => `
+          <tr>
+            <td><strong>Concept #${i + 1}</strong></td>
+            <td><span class="pill-badge" style="margin:0;">Key Point</span></td>
+            <td>${escapeHtml(pt)}</td>
+            <td><button class="btn-soft-pill" onclick="this.textContent='✓ Reviewed'">Review</button></td>
+          </tr>
+        `).join('');
+      } else {
+        table.style.display = 'none';
+      }
 
       // Render Practice Quiz
       const quizBox = document.getElementById('quizContainer');
       if (quiz.length === 0) {
-        quizBox.innerHTML = `<p class="saved-sub">Upload a file or paste notes to generate multiple-choice questions.</p>`;
+        quizBox.innerHTML = `<p class="saved-sub">No quiz questions generated for this reviewer.</p>`;
       } else {
         quizBox.innerHTML = quiz.map((item, qIdx) => `
           <div class="quiz-item">
-            <div class="quiz-q">${qIdx + 1}. ${item.question}</div>
+            <div class="quiz-q">${qIdx + 1}. ${escapeHtml(item.question)}</div>
             <div class="quiz-options">
-              ${item.options.map((opt, oIdx) => `
-                <button class="quiz-opt" onclick="checkAnswer(this, ${oIdx === item.answerIndex})">${opt}</button>
+              ${(item.options || []).map((opt, oIdx) => `
+                <button class="quiz-opt" onclick="checkAnswer(this, ${oIdx === item.answerIndex})">${escapeHtml(opt)}</button>
               `).join('')}
             </div>
           </div>
@@ -1170,34 +1476,44 @@
 
       // Render Right Sidebar Quick List
       const quickList = document.getElementById('quickDeckList');
-      quickList.innerHTML = cards.slice(0, 4).map((c, i) => `
-        <div class="quick-deck-item">
-          <div class="quick-deck-info">
-            <div class="saved-dot">${i + 1}</div>
-            <div class="saved-meta">
-              <div class="saved-title">${c.question}</div>
-              <div class="saved-sub">Flashcard #${i + 1}</div>
+      if (cards.length === 0) {
+        quickList.innerHTML = `<div class="saved-sub">No cards yet.</div>`;
+      } else {
+        quickList.innerHTML = cards.slice(0, 4).map((c, i) => `
+          <div class="quick-deck-item">
+            <div class="quick-deck-info">
+              <div class="saved-dot">${i + 1}</div>
+              <div class="saved-meta">
+                <div class="saved-title">${escapeHtml(c.question)}</div>
+                <div class="saved-sub">Flashcard #${i + 1}</div>
+              </div>
             </div>
+            <button class="btn-green-xs" onclick="jumpToCard(${i})">Flip</button>
           </div>
-          <button class="btn-purple-xs" onclick="jumpToCard(${i})">Flip</button>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
-      updateProgressUI(cards.length);
+      updateProgressUI(masteredSet.size, cards.length);
     }
 
     function toggleMastered(event, index) {
       event.stopPropagation();
-      if (masteredSet.has(index)) masteredSet.delete(index);
-      else masteredSet.add(index);
+      const currentKit = historyList.find(item => item.id === activeKitId);
+      if (!currentKit) return;
+
+      const set = new Set(currentKit.masteredIndices || []);
+      if (set.has(index)) set.delete(index);
+      else set.add(index);
+
+      currentKit.masteredIndices = Array.from(set);
+      persistHistory();
       renderKit(currentKit);
     }
 
-    function updateProgressUI(total) {
-      const done = masteredSet.size;
+    function updateProgressUI(done, total) {
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
       document.getElementById('statCardsSub').textContent = `${done}/${total} Mastered`;
-      document.getElementById('masteryCaption').textContent = `Mastery Progress: ${pct}%`;
+      document.getElementById('masteryCaption').textContent = `Deck Mastery: ${pct}%`;
       document.getElementById('liveMasteryBar').style.height = `${Math.max(18, pct)}%`;
 
       const circumference = 264;
@@ -1275,14 +1591,20 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Server error');
 
-        masteredSet.clear();
-        currentKit = data;
-        savedKits.unshift(data);
-        savedKits = savedKits.slice(0, 8);
-        localStorage.setItem('luminary_kits', JSON.stringify(savedKits));
+        const newEntry = {
+          id: 'kit_' + Date.now(),
+          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          masteredIndices: [],
+          ...data
+        };
+
+        historyList.unshift(newEntry);
+        historyList = historyList.slice(0, 20);
+        activeKitId = newEntry.id;
+        persistHistory();
 
         renderSavedSidebar();
-        renderKit(currentKit);
+        renderKit(newEntry);
         scrollToSection('flashcardsSection');
       } catch (err) {
         errorBox.textContent = `Error: ${err.message}`;
