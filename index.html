@@ -12,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
@@ -600,7 +601,7 @@
         <section class="hero-banner">
           <div class="hero-tag">MindMetrics Study Buddy</div>
           <h1 class="hero-title">Upload Any File to Build Your Study Reviewer</h1>
-          <p class="hero-sub">Supports PDF, Word (.docx), PowerPoint (.pptx), Excel, textbook photos, and text notes.</p>
+          <p class="hero-sub">Supports PDF (up to 50 MB), Word (.docx), PowerPoint (.pptx), Excel, textbook photos (up to 25 MB), and text notes.</p>
           <div class="frog-hero-badge" data-frog="78"></div>
         </section>
 
@@ -614,7 +615,7 @@
               <input type="file" id="fileInput" onchange="updateFileName()" />
               <span style="font-size:24px;">📄</span>
               <span class="drop-title" id="fileLabel">Click to upload ANY study file</span>
-              <span class="drop-sub">PDF, Word (.docx), PowerPoint (.pptx), Excel, Photos, or Text</span>
+              <span class="drop-sub">PDF (up to 50 MB), Word, PowerPoint, Excel, Photos (up to 25 MB), or Text</span>
             </label>
             <textarea id="notesInput" class="notes-area" placeholder="Or paste your lecture notes here, or tell MindMetrics what to focus on..."></textarea>
           </div>
@@ -2175,11 +2176,52 @@
       if (changed) { persistHistory(); renderTodoSidebar(kit); renderSavedSidebar(); }
     }
 
-    /* FILE UPLOAD PARSER */
+    /* FILE UPLOAD PARSER (50 MB PDFs & 25 MB PHOTOS) */
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function extractPdfText(arrayBuffer) {
+      if (typeof pdfjsLib === 'undefined') return '';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pagesOutput = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const text = content.items.map(item => item.str).join(' ').trim();
+        if (text) pagesOutput.push(`--- Page ${i} ---\n${text}`);
+      }
+      return pagesOutput.join('\n\n');
+    }
+
+    function compressImageToBase64(file, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ mimeType: 'image/jpeg', data: dataUrl.split(',')[1] });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -2201,13 +2243,27 @@
 
     async function prepareUploadPayload(file) {
       const ext = file.name.split('.').pop().toLowerCase();
-      const nativeMimeTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
-      if (nativeMimeTypes.includes(file.type) || ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
-        if (file.size > 4 * 1024 * 1024) throw new Error('PDF or image files must be under 4 MB.');
-        const mime = file.type || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
-        return { mimeType: mime, data: await fileToBase64(file), extractedText: '', fileName: file.name };
+      // 1. PDFs up to 50 MB (extracts text in browser; falls back to Base64 for small scanned PDFs)
+      if (file.type === 'application/pdf' || ext === 'pdf') {
+        if (file.size > 50 * 1024 * 1024) throw new Error('PDF files must be under 50 MB.');
+        const extracted = await extractPdfText(await file.arrayBuffer());
+        if (extracted.trim().length >= 40) {
+          return { mimeType: null, data: null, extractedText: extracted, fileName: file.name };
+        }
+        if (file.size > 3.2 * 1024 * 1024) {
+          throw new Error('This PDF appears to be a scanned image with no selectable text. Scanned image PDFs must be under 3.2 MB.');
+        }
+        return { mimeType: 'application/pdf', data: await fileToBase64(file), extractedText: '', fileName: file.name };
       }
+
+      // 2. Images up to 25 MB (auto-compressed so Base64 stays under Vercel's 4.5 MB limit)
+      if (file.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        if (file.size > 25 * 1024 * 1024) throw new Error('Image files must be under 25 MB.');
+        const compressed = await compressImageToBase64(file);
+        return { mimeType: compressed.mimeType, data: compressed.data, extractedText: '', fileName: file.name };
+      }
+
       if (ext === 'docx') {
         const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
         if (!result.value.trim()) throw new Error('Could not find readable text inside that .docx file.');
@@ -2246,7 +2302,7 @@
 
         if (!navigator.onLine) {
           const offlineText = filePayload.extractedText || notes;
-          if (!offlineText) throw new Error('PDFs and photos require internet to scan. Offline mode supports pasted notes, .docx, .pptx, and Handwritten Notes!');
+          if (!offlineText) throw new Error('Scanned PDFs and photos require internet. Offline mode supports text PDFs, pasted notes, .docx, .pptx, and Handwritten Notes!');
           const offlineKit = buildOfflineReviewerFromText(offlineText, file ? file.name : 'Offline Notes');
           historyList.unshift(offlineKit);
           historyList = historyList.slice(0, 20);
