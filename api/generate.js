@@ -65,6 +65,23 @@ Return ONLY raw valid JSON with this exact structure:
   "answer": "Your clear, helpful explanation here"
 }`
     });
+  } else if (action === 'videos') {
+    parts.push({
+      text: `Based on the lesson material above, identify 3 to 4 core concepts or subtopics that benefit most from a visual YouTube explanation.
+For each topic, provide a helpful tutorial title to look for, a 1-sentence summary of what the video will clarify, and a clean YouTube search query.
+
+Return ONLY raw valid JSON with this exact structure:
+{
+  "videos": [
+    {
+      "topic": "Short concept name",
+      "title": "Suggested tutorial title (e.g., Concept Name Explained Simply)",
+      "reason": "1-sentence description of what this video helps clarify",
+      "searchQuery": "concise youtube search query ending with explained or tutorial"
+    }
+  ]
+}`
+    });
   } else if (action === 'flashcards') {
     parts.push({
       text: `Create 8 study flashcards based on the lesson material above at "${difficulty}" difficulty.
@@ -109,13 +126,21 @@ Generate exactly ${safeCount} questions where answerIndex is 0, 1, 2, or 3.`
       return res.status(400).json({ error: 'No readable content was found in the uploaded file or notes.' });
     }
     parts.push({
-      text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, and 3 actionable study objectives.
+      text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 to 4 YouTube concept video guides, and 3 actionable study objectives.
 Return ONLY raw valid JSON with this exact structure:
 {
   "title": "Short topic title",
   "summary": "A clear, thorough 4 to 5 sentence overview of the lesson",
   "keyPoints": ["Key concept 1 with brief explanation", "Key concept 2 with brief explanation", "Key concept 3 with brief explanation", "Key concept 4 with brief explanation", "Key concept 5 with brief explanation"],
   "studyNotesContext": "A detailed, well-organized set of study notes capturing all important facts, definitions, formulas, and examples from the source material so the student can ask follow-up questions later.",
+  "videos": [
+    {
+      "topic": "Core Concept 1",
+      "title": "Suggested YouTube tutorial title",
+      "reason": "What this video explains about the concept",
+      "searchQuery": "concise youtube search query explained"
+    }
+  ],
   "flashcards": [
     { "question": "Question 1", "answer": "Answer 1" }
   ],
@@ -125,7 +150,7 @@ Return ONLY raw valid JSON with this exact structure:
     "Pass a Practice Quiz on this topic"
   ]
 }
-Create 6 to 8 flashcards.`
+Create 6 to 8 flashcards and 3 to 4 video guides.`
     });
   }
 
