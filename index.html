@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Reviewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 20px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { text-align: center; color: #1e3a8a; margin-bottom: 6px; }
+    .subtitle { text-align: center; color: #475569; margin-top: 0; margin-bottom: 24px; }
+    .box {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    input[type="file"], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .status { text-align: center; font-weight: 600; color: #2563eb; margin: 16px 0; }
+    .error { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 10px; }
+    ul { padding-left: 20px; line-height: 1.6; }
+    .card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .card:active { transform: scale(0.99); }
+    .tap-hint { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .answer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #93c5fd;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .card.flipped .answer { display: block; }
+    .card.flipped .tap-hint { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Study Reviewer</h1>
+    <p class="subtitle">Upload a file or paste notes to generate a reviewer and flashcards</p>
+
+    <div class="box">
+      <label for="fileInput">1. Upload a PDF, photo of notes, or text file (max 4 MB):</label>
+      <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
+
+      <label for="notesInput">2. Or paste your notes / extra instructions here:</label>
+      <textarea id="notesInput" rows="4" placeholder="Paste lecture text here, or type what to focus on..."></textarea>
+
+      <button id="generateBtn" onclick="generateStudyKit()">Generate Reviewer & Flashcards</button>
+    </div>
+
+    <div id="status" class="status"></div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64String = reader.result.split(',')[1];
+          resolve({ mimeType: file.type || 'text/plain', data: base64String });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function generateStudyKit() {
+      const file = document.getElementById('fileInput').files[0];
+      const notes = document.getElementById('notesInput').value.trim();
+      const btn = document.getElementById('generateBtn');
+      const status = document.getElementById('status');
+      const output = document.getElementById('output');
+
+      if (!file && !notes) {
+        alert('Please upload a file or paste some notes first!');
+        return;
+      }
+
+      if (file && file.size > 4 * 1024 * 1024) {
+        alert('That file is larger than 4 MB. Try a smaller PDF or a clear photo/screenshot.');
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = 'Reading your material and creating flashcards...';
+      output.innerHTML = '';
+
+      try {
+        let fileData = null;
+        if (file) {
+          fileData = await fileToBase64(file);
+        }
+
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mimeType: fileData ? fileData.mimeType : null,
+            data: fileData ? fileData.data : null,
+            notes: notes
+          })
+        });
+
+        const studyData = await response.json();
+
+        if (!response.ok) {
+          throw new Error(studyData.error || 'Something went wrong on the server.');
+        }
+
+        status.textContent = '';
+
+        let html = `
+          <div class="box">
+            <h2>${studyData.title || 'Study Reviewer'}</h2>
+            <p>${studyData.summary}</p>
+            <h3>Key Points to Remember</h3>
+            <ul>
+              ${studyData.keyPoints.map(point => `<li>${point}</li>`).join('')}
+            </ul>
+          </div>
+          <h2>Flashcards</h2>
+        `;
+
+        studyData.flashcards.forEach((card, index) => {
+          html += `
+            <div class="card" onclick="this.classList.toggle('flipped')">
+              <div><strong>Q${index + 1}:</strong> ${card.question}</div>
+              <div class="tap-hint">Tap to see answer</div>
+              <div class="answer">Answer: ${card.answer}</div>
+            </div>
+          `;
+        });
+
+        output.innerHTML = html;
+      } catch (err) {
+        status.textContent = '';
+        output.innerHTML = `<div class="error"><strong>Error:</strong> ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
