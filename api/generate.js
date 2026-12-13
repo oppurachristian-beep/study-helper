@@ -28,6 +28,75 @@ async function findYoutubeVideoIds(query) {
   }
 }
 
+function safeParseGeminiJson(rawText) {
+  let cleaned = String(rawText || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
+  // First attempt: direct parse
+  try {
+    return JSON.parse(cleaned);
+  } catch {}
+
+  // Second attempt: strip trailing commas & escape stray LaTeX backslashes (e.g., \Omega, \theta)
+  const repaired = cleaned
+    .replace(/,\s*([}\]])/g, '$1')
+    .replace(/\\(?!["\\/bfnrtu])/g, '\\\\');
+
+  return JSON.parse(repaired);
+}
+
+async function callGeminiWithFallback(apiKey, parts) {
+  const models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+  let lastError = null;
+
+  for (const model of models) {
+    try {
+      const response = await fetch(
+        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              maxOutputTokens: 8192,
+              temperature: 0.3
+            }
+          })
+        }
+      );
+
+      const rawResult = await response.json();
+      if (!response.ok) {
+        lastError = new Error(rawResult.error?.message || `Gemini API error (${response.status})`);
+        continue;
+      }
+
+      const aiText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!aiText.trim()) {
+        lastError = new Error('Empty response returned by AI.');
+        continue;
+      }
+
+      return safeParseGeminiJson(aiText);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError || new Error('Could not parse AI JSON response.');
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -79,7 +148,7 @@ export default async function handler(req, res) {
 
   if (extractedText) {
     parts.push({
-      text: `Extracted study material${fileName ? ` from "${fileName}"` : ''}:\n${extractedText.slice(0, 120000)}`
+      text: `Extracted study material${fileName ? ` from "${fileName}"` : ''}:\n${String(extractedText).slice(0, 35000)}`
     });
   }
 
@@ -88,7 +157,7 @@ export default async function handler(req, res) {
   }
 
   if (lessonContext) {
-    parts.push({ text: `Lesson Reference Material:\n${String(lessonContext).slice(0, 60000)}` });
+    parts.push({ text: `Lesson Reference Material:\n${String(lessonContext).slice(0, 35000)}` });
   }
 
   if (action === 'ask') {
@@ -104,8 +173,8 @@ export default async function handler(req, res) {
       text: `You are a friendly, clear study tutor helping a student review the lesson above.
 ${recentChat ? `Previous conversation:\n${recentChat}\n\n` : ''}Student's question: ${question}
 
-Answer clearly and concisely based on the lesson material (use bullet points or short paragraphs if helpful).
-Return ONLY raw valid JSON with this exact structure:
+Answer clearly and concisely based on the lesson material (use plain Unicode symbols like Ω, θ, μ instead of raw LaTeX backslashes).
+Return ONLY valid JSON with double-quoted keys and this exact structure:
 {
   "answer": "Your clear, helpful explanation here"
 }`
@@ -115,7 +184,7 @@ Return ONLY raw valid JSON with this exact structure:
       text: `Based on the lesson material above, identify 3 to 4 core topics or concepts that benefit most from a visual video explanation.
 For each topic, provide the exact topic name, a clear title describing what the video explains, a 1-sentence reason why it helps, and a focused YouTube search query matching that exact topic.
 
-Return ONLY raw valid JSON with this exact structure:
+Return ONLY valid JSON with double-quoted keys and this exact structure:
 {
   "videos": [
     {
@@ -130,13 +199,14 @@ Return ONLY raw valid JSON with this exact structure:
   } else if (action === 'flashcards') {
     parts.push({
       text: `Create 8 study flashcards based on the lesson material above at "${difficulty}" difficulty.
+Use plain Unicode symbols (like Ω, θ, μ, °) instead of raw LaTeX backslashes.
 Difficulty guide:
 - Easy: Core definitions, basic terms, and direct recall.
 - Medium: Concept explanations, comparisons, and standard exam facts.
 - Hard: Application scenarios, multi-step reasoning, and cause-and-effect.
 - Challenging: Tricky exam-level synthesis, edge cases, and deep analysis.
 
-Return ONLY raw valid JSON with this exact structure:
+Return ONLY valid JSON with double-quoted keys and this exact structure:
 {
   "flashcards": [
     { "question": "Front of card question or prompt", "answer": "Back of card clear answer" }
@@ -147,13 +217,14 @@ Return ONLY raw valid JSON with this exact structure:
     const safeCount = Math.min(20, Math.max(1, parseInt(questionCount, 10) || 5));
     parts.push({
       text: `Create a ${safeCount}-question multiple-choice practice quiz based on the lesson material above at "${difficulty}" difficulty.
+Use plain Unicode symbols (like Ω, θ, μ, °) instead of raw LaTeX backslashes.
 Difficulty guide:
 - Easy: Straightforward definitions and recall.
 - Medium: Understanding and concept connections.
 - Hard: Applied scenarios and problem-solving.
 - Challenging: Nuanced exam questions requiring careful reasoning.
 
-Return ONLY raw valid JSON with this exact structure:
+Return ONLY valid JSON with double-quoted keys and this exact structure:
 {
   "quiz": [
     {
@@ -172,7 +243,8 @@ Generate exactly ${safeCount} questions where answerIndex is 0, 1, 2, or 3.`
     }
     parts.push({
       text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 to 4 topic video guides matching the exact concepts in the lesson, and 3 actionable study objectives.
-Return ONLY raw valid JSON with this exact structure:
+Important: Write formulas using plain Unicode characters (e.g., Ω, θ, μ, ∠, √, ²) and NEVER use raw LaTeX backslashes. Ensure every JSON property name is strictly double-quoted.
+Return ONLY valid JSON with this exact structure:
 {
   "title": "Short topic title",
   "summary": "A clear, thorough 4 to 5 sentence overview of the lesson",
@@ -200,29 +272,7 @@ Create 6 to 8 flashcards and 3 to 4 topic video guides.`
   }
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      }
-    );
-
-    const rawResult = await response.json();
-
-    if (!response.ok) {
-      const msg = rawResult.error?.message || 'Gemini API request failed.';
-      return res.status(response.status).json({ error: msg });
-    }
-
-    let aiText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    aiText = aiText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-
-    const parsedData = JSON.parse(aiText);
+    const parsedData = await callGeminiWithFallback(apiKey, parts);
 
     // Fetch real playable YouTube video IDs for each topic so they embed directly in the site
     if (Array.isArray(parsedData.videos)) {
