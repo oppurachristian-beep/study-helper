@@ -84,6 +84,7 @@ export default async function handler(req, res) {
       chatHistory = []
     } = body;
 
+    // Fast direct lookup when clicking "Watch" on a specific Key Concept
     if (action === 'single_video') {
       if (!topic) {
         return res.status(400).json({ error: 'Missing topic to search.' });
