@@ -3,11 +3,10 @@ export const config = {
 };
 
 async function findYoutubeVideoIds(query) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
     const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1800); // 1.8s strict timeout so YouTube never hangs Vercel
-
     const resp = await fetch(url, {
       signal: controller.signal,
       headers: {
@@ -16,7 +15,6 @@ async function findYoutubeVideoIds(query) {
         'Accept-Language': 'en-US,en;q=0.9'
       }
     });
-    clearTimeout(timeoutId);
     if (!resp.ok) return [];
     const html = await resp.text();
     const matches = [...html.matchAll(/"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"/g)];
@@ -30,17 +28,17 @@ async function findYoutubeVideoIds(query) {
     return uniqueIds;
   } catch {
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 function safeParseGeminiJson(rawText) {
-  let cleaned = String(rawText || '').trim();
-
-  // Strip markdown code block markers
-  cleaned = cleaned.replace(/^```json\s*/i, '')
-                   .replace(/^```\s*/i, '')
-                   .replace(/```\s*$/i, '')
-                   .trim();
+  let cleaned = String(rawText || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
 
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
@@ -48,155 +46,103 @@ function safeParseGeminiJson(rawText) {
     cleaned = cleaned.slice(firstBrace, lastBrace + 1);
   }
 
-  // 1. Direct parse
   try {
     return JSON.parse(cleaned);
-  } catch {}
-
-  // 2. Remove trailing commas before closing braces/brackets
-  cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
-
-  // 3. Fix unescaped backslashes (e.g. \Omega, \theta, \dots)
-  cleaned = cleaned.replace(/\\(?!["\\/bfnrtu])/g, '\\\\');
-
-  try {
-    return JSON.parse(cleaned);
-  } catch (err) {
-    console.error('Failed parsing AI JSON:', err);
-    throw new Error('AI response was not in valid JSON format: ' + err.message);
+  } catch {
+    const repaired = cleaned
+      .replace(/,\s*([}\]])/g, '$1')
+      .replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, '\\\\');
+    return JSON.parse(repaired);
   }
-}
-
-async function callGemini(apiKey, parts) {
-  // Use gemini-3.5-flash-lite as primary, fallback to gemini-1.5-flash or gemini-2.0-flash if needed
-  const models = ['gemini-3.5-flash-lite', 'gemini-1.5-flash', 'gemini-2.0-flash'];
-  let lastError = null;
-
-  for (const model of models) {
-    try {
-      const response = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.3
-            }
-          })
-        }
-      );
-
-      const rawResult = await response.json();
-      if (!response.ok) {
-        lastError = new Error(rawResult.error?.message || `Gemini API error (${response.status})`);
-        continue;
-      }
-
-      const aiText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!aiText.trim()) {
-        lastError = new Error('Empty response from AI.');
-        continue;
-      }
-
-      return safeParseGeminiJson(aiText);
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError || new Error('Could not get valid response from Gemini models.');
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel Environment Variables.' });
-  }
-
-  const {
-    action = 'generate',
-    mimeType,
-    data,
-    extractedText,
-    fileName,
-    notes,
-    lessonContext,
-    topic,
-    lessonTitle,
-    difficulty = 'Medium',
-    questionCount = 5,
-    question,
-    chatHistory = []
-  } = req.body || {};
-
-  // Fast direct lookup when clicking "Watch" on a specific Key Concept
-  if (action === 'single_video') {
-    if (!topic) {
-      return res.status(400).json({ error: 'Missing topic to search.' });
+  try {
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method not allowed' });
     }
-    const cleanTopic = String(topic).slice(0, 120);
-    const cleanTitle = String(lessonTitle || '').slice(0, 80);
-    const searchQuery = `${cleanTitle} ${cleanTopic} explained`.trim();
-    const videoIds = await findYoutubeVideoIds(searchQuery);
-    return res.status(200).json({
-      topic: cleanTopic,
-      searchQuery,
-      videoId: videoIds[0] || null,
-      videoIds
-    });
-  }
 
-  const parts = [];
-
-  if (mimeType && data) {
-    parts.push({ inline_data: { mime_type: mimeType, data: data } });
-  }
-
-  if (extractedText) {
-    parts.push({
-      text: `Extracted study material${fileName ? ` from "${fileName}"` : ''}:\n${String(extractedText).slice(0, 25000)}`
-    });
-  }
-
-  if (notes) {
-    parts.push({ text: `Student notes / focus instructions:\n${notes}` });
-  }
-
-  if (lessonContext) {
-    parts.push({ text: `Lesson Reference Material:\n${String(lessonContext).slice(0, 25000)}` });
-  }
-
-  if (action === 'ask') {
-    if (!question) {
-      return res.status(400).json({ error: 'Please type a question first.' });
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel Environment Variables.' });
     }
-    const recentChat = chatHistory
-      .slice(-6)
-      .map(m => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${m.text}`)
-      .join('\n');
 
-    parts.push({
-      text: `You are a friendly, clear study tutor helping a student review the lesson above.
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const {
+      action = 'generate',
+      mimeType,
+      data,
+      extractedText,
+      fileName,
+      notes,
+      lessonContext,
+      topic,
+      lessonTitle,
+      difficulty = 'Medium',
+      questionCount = 5,
+      question,
+      chatHistory = []
+    } = body;
+
+    if (action === 'single_video') {
+      if (!topic) {
+        return res.status(400).json({ error: 'Missing topic to search.' });
+      }
+      const cleanTopic = String(topic).slice(0, 120);
+      const cleanTitle = String(lessonTitle || '').slice(0, 80);
+      const searchQuery = `${cleanTitle} ${cleanTopic} explained`.trim();
+      const videoIds = await findYoutubeVideoIds(searchQuery);
+      return res.status(200).json({
+        topic: cleanTopic,
+        searchQuery,
+        videoId: videoIds[0] || null,
+        videoIds
+      });
+    }
+
+    const parts = [];
+
+    if (mimeType && data) {
+      parts.push({ inline_data: { mime_type: mimeType, data } });
+    }
+
+    if (extractedText) {
+      parts.push({
+        text: `Extracted study material${fileName ? ` from "${fileName}"` : ''}:\n${String(extractedText).slice(0, 30000)}`
+      });
+    }
+
+    if (notes) {
+      parts.push({ text: `Student notes / focus instructions:\n${notes}` });
+    }
+
+    if (lessonContext) {
+      parts.push({ text: `Lesson Reference Material:\n${String(lessonContext).slice(0, 30000)}` });
+    }
+
+    if (action === 'ask') {
+      if (!question) {
+        return res.status(400).json({ error: 'Please type a question first.' });
+      }
+      const recentChat = chatHistory
+        .slice(-6)
+        .map(m => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${m.text}`)
+        .join('\n');
+
+      parts.push({
+        text: `You are a friendly, clear study tutor helping a student review the lesson above.
 ${recentChat ? `Previous conversation:\n${recentChat}\n\n` : ''}Student's question: ${question}
 
-Answer clearly and concisely based on the lesson material. Use plain text and Unicode symbols (Ω, θ, μ, °, ∠, √, ², π, Δ, ±, ×, ÷, ≈) for formulas. NEVER use raw LaTeX backslashes.
-Return ONLY valid JSON with this exact structure:
+Answer clearly and concisely based on the lesson material (use plain Unicode symbols like Ω, θ, μ instead of raw LaTeX backslashes).
+Return ONLY valid JSON with double-quoted keys:
 {
   "answer": "Your clear, helpful explanation here"
 }`
-    });
-  } else if (action === 'videos') {
-    parts.push({
-      text: `Based on the lesson material above, identify 3 core topics or concepts that benefit most from a visual video explanation.
-For each topic, provide the exact topic name, a clear title describing what the video explains, a 1-sentence reason why it helps, and a focused YouTube search query matching that exact topic.
-
-Return ONLY valid JSON with this exact structure:
+      });
+    } else if (action === 'videos') {
+      parts.push({
+        text: `Based on the lesson material above, identify 3 to 4 core topics or concepts that benefit most from a visual video explanation.
+Return ONLY valid JSON with double-quoted keys:
 {
   "videos": [
     {
@@ -207,61 +153,49 @@ Return ONLY valid JSON with this exact structure:
     }
   ]
 }`
-    });
-  } else if (action === 'flashcards') {
-    parts.push({
-      text: `Create 8 study flashcards based on the lesson material above at "${difficulty}" difficulty.
+      });
+    } else if (action === 'flashcards') {
+      parts.push({
+        text: `Create 8 study flashcards based on the lesson material above at "${difficulty}" difficulty.
 Use plain Unicode symbols (like Ω, θ, μ, °) instead of raw LaTeX backslashes.
-Difficulty guide:
-- Easy: Core definitions, basic terms, and direct recall.
-- Medium: Concept explanations, comparisons, and standard exam facts.
-- Hard: Application scenarios, multi-step reasoning, and cause-and-effect.
-- Challenging: Tricky exam-level synthesis, edge cases, and deep analysis.
-
-Return ONLY valid JSON with this exact structure:
+Return ONLY valid JSON with double-quoted keys:
 {
   "flashcards": [
     { "question": "Front of card question or prompt", "answer": "Back of card clear answer" }
   ]
 }`
-    });
-  } else if (action === 'quiz') {
-    const safeCount = Math.min(20, Math.max(1, parseInt(questionCount, 10) || 5));
-    parts.push({
-      text: `Create a ${safeCount}-question multiple-choice practice quiz based on the lesson material above at "${difficulty}" difficulty.
+      });
+    } else if (action === 'quiz') {
+      const safeCount = Math.min(20, Math.max(1, parseInt(questionCount, 10) || 5));
+      parts.push({
+        text: `Create a ${safeCount}-question multiple-choice practice quiz based on the lesson material above at "${difficulty}" difficulty.
 Use plain Unicode symbols (like Ω, θ, μ, °) instead of raw LaTeX backslashes.
-Difficulty guide:
-- Easy: Straightforward definitions and recall.
-- Medium: Understanding and concept connections.
-- Hard: Applied scenarios and problem-solving.
-- Challenging: Nuanced exam questions requiring careful reasoning.
-
-Return ONLY valid JSON with this exact structure:
+Return ONLY valid JSON with double-quoted keys:
 {
   "quiz": [
     {
       "question": "Question text?",
       "options": ["Choice A", "Choice B", "Choice C", "Choice D"],
       "answerIndex": 0,
-      "explanation": "Clear 2-3 sentence explanation of why this option is the correct answer and why the others are incorrect."
+      "explanation": "Clear 2-3 sentence explanation of why this option is correct."
     }
   ]
 }
 Generate exactly ${safeCount} questions where answerIndex is 0, 1, 2, or 3.`
-    });
-  } else {
-    if (parts.length === 0) {
-      return res.status(400).json({ error: 'No readable content was found in the uploaded file or notes.' });
-    }
-    parts.push({
-      text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 core topic video guides matching the exact concepts in the lesson, and 3 actionable study objectives.
-Important: Write formulas using plain Unicode characters (e.g., Ω, θ, μ, ∠, √, ², π, Δ, ±, ×, ÷, ≈) and NEVER use LaTeX backslashes (do NOT write \\Omega or \\theta). Every JSON property name must be strictly double-quoted.
+      });
+    } else {
+      if (parts.length === 0) {
+        return res.status(400).json({ error: 'No readable content was found in the uploaded file or notes.' });
+      }
+      parts.push({
+        text: `You are an expert study tutor. Analyze the provided study material and create a comprehensive reviewer, a detailed knowledge summary for future Q&A, initial Medium-difficulty flashcards, 3 to 4 topic video guides, and 3 actionable study objectives.
+Important: Write formulas using plain Unicode characters (e.g., Ω, θ, μ, ∠, √, ²) and NEVER use raw LaTeX backslashes. Ensure every JSON property name is strictly double-quoted.
 Return ONLY valid JSON with this exact structure:
 {
   "title": "Short topic title",
   "summary": "A clear, thorough 4 to 5 sentence overview of the lesson",
-  "keyPoints": ["Key concept 1 with brief explanation", "Key concept 2 with brief explanation", "Key concept 3 with brief explanation", "Key concept 4 with brief explanation", "Key concept 5 with brief explanation"],
-  "studyNotesContext": "A detailed, well-organized set of study notes capturing all important facts, definitions, formulas, and examples from the source material so the student can ask follow-up questions later.",
+  "keyPoints": ["Key concept 1", "Key concept 2", "Key concept 3", "Key concept 4", "Key concept 5"],
+  "studyNotesContext": "Organized study notes capturing key facts, definitions, formulas, and examples (keep concise).",
   "videos": [
     {
       "topic": "Exact Topic 1 from lesson",
@@ -279,17 +213,55 @@ Return ONLY valid JSON with this exact structure:
     "Pass a Practice Quiz on this topic"
   ]
 }
-Create 6 to 8 flashcards and 3 core topic video guides.`
-    });
-  }
+Create 6 to 8 flashcards and 3 to 4 topic video guides.`
+      });
+    }
 
-  try {
-    const parsedData = await callGemini(apiKey, parts);
+    const response = await fetch(
+      `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 8192,
+            temperature: 0.3
+          }
+        })
+      }
+    );
 
-    // Fetch playable YouTube video IDs for each topic
+    const rawText = await response.text();
+    let rawResult;
+    try {
+      rawResult = JSON.parse(rawText);
+    } catch {
+      return res.status(502).json({ error: `Gemini returned non-JSON (${response.status}): ${rawText.slice(0, 180)}` });
+    }
+
+    if (!response.ok) {
+      return res.status(response.status).json({ error: rawResult.error?.message || 'Gemini API request failed.' });
+    }
+
+    const candidate = rawResult.candidates?.[0];
+    if (candidate?.finishReason === 'MAX_TOKENS') {
+      return res.status(413).json({
+        error: 'The AI output was cut off because this lesson is very long. Try pasting a smaller section or splitting the PDF.'
+      });
+    }
+
+    const aiText = candidate?.content?.parts?.[0]?.text || '';
+    if (!aiText.trim()) {
+      return res.status(502).json({ error: 'Gemini returned an empty response.' });
+    }
+
+    const parsedData = safeParseGeminiJson(aiText);
+
     if (Array.isArray(parsedData.videos)) {
       parsedData.videos = await Promise.all(
-        parsedData.videos.slice(0, 3).map(async v => {
+        parsedData.videos.map(async v => {
           const query = v.searchQuery || `${v.topic || ''} explained`;
           const videoIds = await findYoutubeVideoIds(query);
           return {
@@ -304,6 +276,6 @@ Create 6 to 8 flashcards and 3 core topic video guides.`
 
     return res.status(200).json(parsedData);
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Server error: ' + (error?.message || String(error)) });
   }
 }
