@@ -1763,7 +1763,7 @@
     function renderConceptSpotlight() {
       const box = document.getElementById('conceptSpotlightBox');
       const vid = spotlightVideoIds[spotlightVideoIdx];
-      const ytUrl = `[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){encodeURIComponent(spotlightTopicName + ' explained')}`;
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(spotlightTopicName + ' explained')}`;
       if (!vid) {
         box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:13px; font-weight:700;">🐸 Topic: ${escapeHtml(spotlightTopicName)}</span><a class="btn-soft" href="${ytUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>`;
         return;
@@ -1777,7 +1777,7 @@
           </div>
         </div>
         <div class="video-embed-wrap" style="max-width:600px; margin:0 auto;">
-          <iframe src="[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){vid}?rel=0" title="${escapeHtml(spotlightTopicName)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+           <iframe src="https://www.youtube.com/embed/${vid}?rel=0" title="${escapeHtml(spotlightTopicName)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>`;
     }
 
@@ -1796,7 +1796,7 @@
         const validList = (v.videoIds || (v.videoId ? [v.videoId] : [])).map(sanitizeVideoId).filter(Boolean);
         const pos = (v.activeIndex || 0) % (validList.length || 1);
         const activeVid = validList[pos] || sanitizeVideoId(v.videoId);
-        const ytFallback = activeVid ? `[https://www.youtube.com/watch?v=$](https://www.youtube.com/watch?v=$){activeVid}` : `[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){encodeURIComponent(v.searchQuery || v.topic || '')}`;
+        const ytFallback = activeVid ? `https://www.youtube.com/watch?v=${activeVid}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(v.searchQuery || v.topic || '')}`;
         return `
           <div class="video-topic-card">
             <div>
@@ -1804,7 +1804,7 @@
               <div class="video-card-title">${escapeHtml(v.title || 'Topic Explanation')}</div>
               <div class="video-card-reason">${escapeHtml(v.reason || '')}</div>
             </div>
-            ${activeVid ? `<div class="video-embed-wrap"><iframe src="[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){activeVid}?rel=0" title="${escapeHtml(v.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : `<a class="btn-soft" href="${ytFallback}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`}
+            ${activeVid ? `<div class="video-embed-wrap"><iframe src="https://www.youtube.com/embed/${activeVid}?rel=0" title="${escapeHtml(v.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : `<a class="btn-soft" href="${ytFallback}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`}
             <div class="video-card-actions">
               ${validList.length > 1 ? `<button class="video-alt-btn" onclick="switchTopicVideoVariant(${idx})">↻ Try Another (${pos + 1}/${validList.length})</button>` : '<span></span>'}
               <a class="video-ext-link" href="${ytFallback}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
@@ -1862,7 +1862,7 @@
       const pinned = (kit.pinnedVideos || []).map(sanitizeVideoId).filter(Boolean);
       document.getElementById('pinnedVideosContainer').innerHTML = pinned.map((vid, idx) => `
         <div class="pinned-video-item">
-          <iframe class="pinned-video-frame" src="[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){vid}?rel=0" allowfullscreen></iframe>
+          <iframe class="pinned-video-frame" src="https://www.youtube.com/embed/${vid}?rel=0" allowfullscreen></iframe>
           <div class="pinned-video-bar"><span>🐸 Pinned #${idx + 1}</span><button class="delete-history-btn" onclick="const k=getActiveKit();k.pinnedVideos=k.pinnedVideos.filter(x=>x!=='${vid}');persistHistory();renderPinnedVideos(k)">Remove ×</button></div>
         </div>`).join('');
     }
